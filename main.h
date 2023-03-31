@@ -3,6 +3,11 @@
 struct noeud;
 struct liste_noeud;
 
+//---- Redéfinitions ----//
+
+typedef struct noeud noeud ;
+typedef struct liste_noeud liste_noeud ;
+
 //---- Fonctions Principales ----//
 
 void ls();
@@ -19,5 +24,6 @@ void mv(char* chem1, char* chem2);
 //---- Fonctions auxilaires ----//
 
 noeud* creerRacine();
+void ajoutFils(noeud *pere, noeud *fils);
 
 bool verifNom(char* nom);

@@ -21,22 +21,35 @@ struct liste_noeud {
     struct liste_noeud * succ ;
 };
 
-//---- Variables globales ----//
-
-noeud * courant;
-
 //---- Redéfinitions ----//
 
 typedef struct noeud noeud ;
 typedef struct liste_noeud liste_noeud ;
 
+//---- Variables globales ----//
+
+noeud * courant;
+
 //---- Main ----//
 
 int main(){
 
+    noeud * racine = creerRacine();
+    touch("fichier1");
+    ls();
+
+
 }
 
 //---- Fonctions principales ----//
+
+void ls(){
+    liste_noeud *aux = courant->fils->no;
+    while(aux->succ != NULL){
+        printf("%s\n", aux->no->nom);
+        aux = aux->succ;
+    }
+}
 
 void touch(char* nom){
     // Vérification de la conformité du nom
@@ -55,10 +68,7 @@ void touch(char* nom){
 
     // Ajout du noeud à la liste des fils du dossier courant
 
-    if(courant->fils == NULL){
-        //courant->fils = malloc(sizeof(liste_noeud));
-
-    }
+    ajoutFils(courant, n);
 }
 
 //---- Fonctions  auxiliaires ----//
@@ -66,8 +76,7 @@ void touch(char* nom){
 noeud* creerRacine(){
     noeud *n = malloc(sizeof(noeud));
     n->est_dossier = true;
-    n->nom[0] = " ";
-    n->nom[1] = "\0";
+    n->nom[0] = '\0';
     n->pere = n;
     n->racine = n;
     n->fils = NULL;
@@ -77,24 +86,41 @@ noeud* creerRacine(){
     return n;
 }
 
+void ajoutFils(noeud *pere, noeud *fils){
+    if(pere->fils == NULL){
+        pere->fils = malloc(sizeof(liste_noeud));
+        pere->fils->no = fils;
+        pere->fils->succ = NULL;
+    } else {
+        liste_noeud *l = pere->fils;
+        while(l->succ != NULL){
+            l = l->succ;
+        }
+        l->succ = malloc(sizeof(liste_noeud));
+        l->succ->no = fils;
+        l->succ->succ = NULL;
+    }
+}
+
 bool verifNom(char* nom){
 
-    size_t len;
+    size_t len=0;
 
-    for (size_t len = 0; nom[len] != "\0"; len++){
+    while (nom[len] != '\0'){
         if(!isalnum(nom[len])){
-            printf("Le nom du fichier contient des caractères non autorisés");
+            printf("Le nom du fichier contient des caractères non autorisés\n");
             return false;
         }
+        len++;
     }
 
     if(len > 98){
-        printf("Le nom du fichier est trop long");
+        printf("Le nom du fichier est trop long\n");
         return false;
     }
 
     if(len == 0){
-        printf("Le nom du fichier est vide");
+        printf("Le nom du fichier est vide\n");
         return false;
     }
 
