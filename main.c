@@ -40,20 +40,23 @@ int main(){
     touch("fichier3");
     ls();
     
-    libere(racine);
+    freeNoeud(racine);
 
 }
 
 //---- Fonctions principales ----//
 
 void ls(){
+
     liste_noeud *aux = courant->fils;
-    if(aux != NULL){
-        printf("%s\n", aux->no->nom);
-    }
+    
     while(aux->succ != NULL){
         printf("%s\n", aux->no->nom);
         aux = aux->succ;
+    }
+
+    if(aux != NULL){
+        printf("%s\n", aux->no->nom);
     }
 }
 
