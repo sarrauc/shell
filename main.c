@@ -36,25 +36,31 @@ int main(){
 
     noeud * racine = creerRacine();
     touch("fichier1");
+    touch("fichier2");
+    touch("fichier3");
     ls();
-
+    
+    libere(racine);
 
 }
 
 //---- Fonctions principales ----//
 
 void ls(){
-    liste_noeud *aux = courant->fils->no;
+    liste_noeud *aux = courant->fils;
+    if(aux != NULL){
+        printf("%s\n", aux->no->nom);
+    }
     while(aux->succ != NULL){
         printf("%s\n", aux->no->nom);
         aux = aux->succ;
     }
 }
 
-void touch(char* nom){
+void touch(char* newNom){
     // Vérification de la conformité du nom
     
-    if(!verifNom(nom)){
+    if(!verifNom(newNom)){
         return;
     }
 
@@ -65,6 +71,11 @@ void touch(char* nom){
     n->pere = courant;
     n->racine = courant->racine;
     n->fils = NULL;
+
+    for (size_t i = 0; newNom[i] != '\0'; i++){
+        n->nom[i] = newNom[i];
+    }
+    
 
     // Ajout du noeud à la liste des fils du dossier courant
 
@@ -100,6 +111,21 @@ void ajoutFils(noeud *pere, noeud *fils){
         l->succ->no = fils;
         l->succ->succ = NULL;
     }
+}
+
+void freeNoeud(noeud *no){
+    if(no->fils != NULL){
+        freeListeNoeud(no->fils);
+    }
+    free(no);
+}
+
+void freeListeNoeud(liste_noeud *l){
+    if(l->succ != NULL){
+        freeListeNoeud(l->succ);
+    }
+    freeNoeud(l->no);
+    free(l);
 }
 
 bool verifNom(char* nom){

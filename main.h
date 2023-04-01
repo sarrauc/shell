@@ -1,3 +1,4 @@
+
 //---- Structure de données ----//
 
 struct noeud;
@@ -14,8 +15,8 @@ void ls();
 void cd(char* chem);
 void pwd();
 
-void mkdir(char* nom);
-void touch(char* nom);
+void mkdir(char* newNom);
+void touch(char* newNom);
 
 void rm(char* chem);
 void cp(char* chem1, char* chem2);
@@ -25,5 +26,8 @@ void mv(char* chem1, char* chem2);
 
 noeud* creerRacine();
 void ajoutFils(noeud *pere, noeud *fils);
+
+void freeNoeud(noeud *no);
+void freeListeNoeud(liste_noeud *l);
 
 bool verifNom(char* nom);
