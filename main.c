@@ -39,6 +39,7 @@ int main(){
     touch("fichier2");
     touch("fichier3");
     ls();
+    pwd();
     
     freeNoeud(racine);
 
@@ -65,11 +66,15 @@ void pwd(){
     char chemin[1000];
     chemin[0] = '\0';
     while(aux->pere != aux){
-        strcat(chemin, aux->nom);
-        strcat(chemin, "/");
+        
+        char temp[50]; // Chaîne temporaire pour stocker la valeur initiale de str
+        strcpy(temp, chemin); // Copie de str dans temp
+        strcpy(chemin, aux->nom); // Copie de prefix au début de str
+        strcat(chemin, temp);
+
         aux = aux->pere;
     }
-    printf("%s\n", chemin);
+    printf("chemin :%s\n", chemin);
 }
 
 void touch(char* nom){
@@ -143,6 +148,7 @@ void ajoutFils(noeud *pere, noeud *fils){
     }
 }
 
+
 void freeNoeud(noeud *no){
     if(no->fils != NULL){
         freeListeNoeud(no->fils);
@@ -157,6 +163,7 @@ void freeListeNoeud(liste_noeud *l){
     freeNoeud(l->no);
     free(l);
 }
+
 
 bool verifNom(char* nom){
 
