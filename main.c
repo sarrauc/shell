@@ -60,28 +60,41 @@ void ls(){
     }
 }
 
-void touch(char* newNom){
+void pwd(){
+    noeud *aux = courant;
+    char chemin[1000];
+    chemin[0] = '\0';
+    while(aux->pere != aux){
+        strcat(chemin, aux->nom);
+        strcat(chemin, "/");
+        aux = aux->pere;
+    }
+    printf("%s\n", chemin);
+}
+
+void touch(char* nom){
     // Vérification de la conformité du nom
-    
-    if(!verifNom(newNom)){
+    if(!verifNom(nom)){
         return;
     }
 
     // Création du noeud
-
-    noeud *n = malloc(sizeof(noeud));
-    n->est_dossier = false;
-    n->pere = courant;
-    n->racine = courant->racine;
-    n->fils = NULL;
-
-    for (size_t i = 0; newNom[i] != '\0'; i++){
-        n->nom[i] = newNom[i];
-    }
+    noeud* n = creerNoeud(nom, courant, courant->racine, false);
     
-
     // Ajout du noeud à la liste des fils du dossier courant
+    ajoutFils(courant, n);
+}
 
+void mkdir(char* nom){
+    // Vérification de la conformité du nom
+    if(!verifNom(nom)){
+        return;
+    }
+
+    // Création du noeud
+    noeud* n = creerNoeud(nom, courant, courant->racine, true);
+    
+    // Ajout du noeud à la liste des fils du dossier courant
     ajoutFils(courant, n);
 }
 
@@ -96,6 +109,20 @@ noeud* creerRacine(){
     n->fils = NULL;
 
     courant = n;
+
+    return n;
+}
+
+noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
+    noeud *n = malloc(sizeof(noeud));
+    n->est_dossier = est_dossier;
+    n->pere = pere;
+    n->racine = racine;
+    n->fils = NULL;
+
+    for (size_t i = 0; nom[i] != '\0'; i++){
+        n->nom[i] = nom[i];
+    }
 
     return n;
 }
