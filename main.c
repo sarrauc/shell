@@ -107,6 +107,12 @@ void mkdir(char* nom){
 
 noeud* creerRacine(){
     noeud *n = malloc(sizeof(noeud));
+
+    if(n == NULL){
+        perror("Probleme d'allocation");
+        exit(1);
+    }
+
     n->est_dossier = true;
     n->nom[0] = '\0';
     n->pere = n;
@@ -120,6 +126,12 @@ noeud* creerRacine(){
 
 noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     noeud *n = malloc(sizeof(noeud));
+
+    if(n == NULL){
+        perror("Probleme d'allocation");
+        exit(1);
+    }
+
     n->est_dossier = est_dossier;
     n->pere = pere;
     n->racine = racine;
