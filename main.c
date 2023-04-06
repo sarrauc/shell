@@ -10,7 +10,7 @@
 
 struct noeud {
     bool est_dossier ;
-    char nom [100];
+    char *nom ;
     struct noeud * pere ;
     struct noeud * racine ;
     struct liste_noeud * fils ;
@@ -35,13 +35,23 @@ noeud * courant;
 int main(){
 
     noeud * racine = creerRacine();
-    touch("fichier1");
+    
+    mkdir("dossier1");
     touch("fichier2");
     touch("fichier3");
+    
     ls();
+    pwd();
+
+    courant = courant->fils->no;
+    mkdir("dossier2");
+    pwd();
+
+    courant = courant->fils->no;
     pwd();
     
     freeNoeud(racine);
+    
 
 }
 
@@ -62,19 +72,21 @@ void ls(){
 }
 
 void pwd(){
-    noeud *aux = courant;
-    char chemin[1000];
-    chemin[0] = '\0';
-    while(aux->pere != aux){
-        
-        char temp[50]; // Chaîne temporaire pour stocker la valeur initiale de str
-        strcpy(temp, chemin); // Copie de str dans temp
-        strcpy(chemin, aux->nom); // Copie de prefix au début de str
-        strcat(chemin, temp);
 
+    noeud *aux = courant;
+    char *chemin = "";
+
+    do{
+        char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
+        strcpy(tmp, "/");
+        strcat(tmp, aux->nom);
+        strcat(tmp, chemin);
+        chemin = tmp;
+        free(tmp);
         aux = aux->pere;
-    }
-    printf("chemin :%s\n", chemin);
+    } while(aux->pere != aux);
+    
+    printf("chemin : %s\n", chemin);
 }
 
 void touch(char* nom){
@@ -114,7 +126,8 @@ noeud* creerRacine(){
     }
 
     n->est_dossier = true;
-    n->nom[0] = '\0';
+    n->nom = malloc(sizeof(char) * (strlen("root") + 1));
+    strcpy(n->nom, "root");
     n->pere = n;
     n->racine = n;
     n->fils = NULL;
@@ -127,20 +140,19 @@ noeud* creerRacine(){
 noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     noeud *n = malloc(sizeof(noeud));
 
+    
     if(n == NULL){
         perror("Probleme d'allocation");
         exit(1);
     }
-
+    
     n->est_dossier = est_dossier;
     n->pere = pere;
     n->racine = racine;
     n->fils = NULL;
-
-    for (size_t i = 0; nom[i] != '\0'; i++){
-        n->nom[i] = nom[i];
-    }
-
+    n->nom = malloc(sizeof(char) * (strlen(nom) + 1));
+    strcpy(n->nom, nom);
+    
     return n;
 }
 
@@ -160,11 +172,11 @@ void ajoutFils(noeud *pere, noeud *fils){
     }
 }
 
-
 void freeNoeud(noeud *no){
     if(no->fils != NULL){
         freeListeNoeud(no->fils);
     }
+    free(no->nom);
     free(no);
 }
 
