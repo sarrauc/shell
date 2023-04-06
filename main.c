@@ -5,61 +5,43 @@
 #include <ctype.h>
 #include "main.h"
 
-
-//---- Structures de données ----//
-
-struct noeud {
-    bool est_dossier ;
-    char *nom ;
-    struct noeud * pere ;
-    struct noeud * racine ;
-    struct liste_noeud * fils ;
-};
-
-struct liste_noeud {
-    struct noeud * no ;
-    struct liste_noeud * succ ;
-};
-
-//---- Redéfinitions ----//
-
-typedef struct noeud noeud ;
-typedef struct liste_noeud liste_noeud ;
-
-//---- Variables globales ----//
-
-noeud * courant;
-
 //---- Main ----//
 
 int main(){
 
-    noeud * racine = creerRacine();
-    
-    mkdir("dossier1");
-    touch("fichier2");
-    touch("fichier3");
-    
-    ls();
-    pwd();
+    terminal * term = malloc(sizeof(terminal));
+    term->courant = creerRacine();
 
-    courant = courant->fils->no;
-    mkdir("dossier2");
-    pwd();
 
-    courant = courant->fils->no;
-    pwd();
     
-    freeNoeud(racine);
+    mkdir("zzz", term->courant);
+    touch("fichier2", term->courant);
+    touch("fichier3", term->courant);
+    touch("aaaa", term->courant);
+    touch("bbb", term->courant);
+    touch("fichier", term->courant);
+    
+    ls(term);
+    pwd(term);
+
+    term->courant = term->courant->fils->no;
+    mkdir("dossier2", term->courant);
+    pwd(term);
+
+    term->courant = term->courant->fils->no;
+    pwd(term);
+    
+    freeNoeud(term->courant);
+    free(term);
     
 
 }
 
 //---- Fonctions principales ----//
 
-void ls(){
+void ls(terminal *t){
 
-    liste_noeud *aux = courant->fils;
+    liste_noeud *aux = t->courant->fils;
     
     while(aux->succ != NULL){
         printf("%s\n", aux->no->nom);
@@ -71,9 +53,9 @@ void ls(){
     }
 }
 
-void pwd(){
+void pwd(terminal *t){
 
-    noeud *aux = courant;
+    noeud *aux = t->courant;
     char *chemin = "";
 
     do{
@@ -89,30 +71,30 @@ void pwd(){
     printf("chemin : %s\n", chemin);
 }
 
-void touch(char* nom){
+void touch(char* nom, noeud *pere){
     // Vérification de la conformité du nom
     if(!verifNom(nom)){
         return;
     }
 
     // Création du noeud
-    noeud* n = creerNoeud(nom, courant, courant->racine, false);
+    noeud* n = creerNoeud(nom, pere, pere->racine, false);
     
     // Ajout du noeud à la liste des fils du dossier courant
-    ajoutFils(courant, n);
+    ajoutFils(pere, n);
 }
 
-void mkdir(char* nom){
+void mkdir(char* nom, noeud *pere){
     // Vérification de la conformité du nom
     if(!verifNom(nom)){
         return;
     }
 
     // Création du noeud
-    noeud* n = creerNoeud(nom, courant, courant->racine, true);
+    noeud* n = creerNoeud(nom, pere, pere->racine, true);
     
     // Ajout du noeud à la liste des fils du dossier courant
-    ajoutFils(courant, n);
+    ajoutFils(pere, n);
 }
 
 //---- Fonctions  auxiliaires ----//
@@ -131,8 +113,6 @@ noeud* creerRacine(){
     n->pere = n;
     n->racine = n;
     n->fils = NULL;
-
-    courant = n;
 
     return n;
 }
@@ -162,13 +142,31 @@ void ajoutFils(noeud *pere, noeud *fils){
         pere->fils->no = fils;
         pere->fils->succ = NULL;
     } else {
+        // Cas où le nouveau fils doit êtres placé en tête
+        if(strcmp(fils->nom,pere->fils->no->nom)<0){
+            liste_noeud *tmp = pere->fils;
+            pere->fils = malloc(sizeof(liste_noeud));
+            pere->fils->no = fils;
+            pere->fils->succ = tmp;
+            return;
+        }
         liste_noeud *l = pere->fils;
-        while(l->succ != NULL){
+        while(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)>0 ){
             l = l->succ;
         }
-        l->succ = malloc(sizeof(liste_noeud));
-        l->succ->no = fils;
-        l->succ->succ = NULL;
+        if(l->succ == NULL){
+            // Ajout en fin de liste
+            l->succ = malloc(sizeof(liste_noeud));
+            l->succ->no = fils;
+            l->succ->succ = NULL;
+        } else {
+            // Trie les fils dans l'ordre alphabétique
+            liste_noeud *tmp = l->succ;
+            l->succ = malloc(sizeof(liste_noeud));
+            l->succ->no = fils;
+            l->succ->succ = tmp;
+        }
+        
     }
 }
 

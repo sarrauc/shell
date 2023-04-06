@@ -1,22 +1,35 @@
 
-//---- Structure de données ----//
+//---- Structures de données ----//
 
-struct noeud;
-struct liste_noeud;
-
-//---- Redéfinitions ----//
-
+struct noeud {
+    bool est_dossier ;
+    char *nom ;
+    struct noeud * pere ;
+    struct noeud * racine ;
+    struct liste_noeud * fils ;
+};
 typedef struct noeud noeud ;
+
+struct liste_noeud {
+    struct noeud * no ;
+    struct liste_noeud * succ ;
+};
 typedef struct liste_noeud liste_noeud ;
+
+struct terminal{
+    struct noeud * courant ;
+};
+typedef struct terminal terminal ;
+
 
 //---- Fonctions Principales ----//
 
-void ls();
-void cd(char* chem);
-void pwd();
+void ls(terminal *t);
+void cd(char* chem, terminal *t);
+void pwd(terminal *t);
 
-void touch(char* nom);
-void mkdir(char* nom);
+void touch(char* nom, noeud *pere);
+void mkdir(char* nom, noeud *pere);
 
 void rm(char* chem);
 void cp(char* chem1, char* chem2);
