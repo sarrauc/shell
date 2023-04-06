@@ -19,7 +19,7 @@ int main(){
     touch("fichier3", term->courant);
     touch("aaaa", term->courant);
     touch("bbb", term->courant);
-    touch("fichier", term->courant);
+    touch("zzz", term->courant);
     
     ls(term);
     pwd(term);
@@ -153,6 +153,11 @@ void ajoutFils(noeud *pere, noeud *fils){
         liste_noeud *l = pere->fils;
         while(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)>0 ){
             l = l->succ;
+        }
+        if(strcmp(fils->nom,l->succ->no->nom)==0){
+            // Le nom du fichier existe déjà
+            perror("Nom du fichier déjà pris");
+            return;
         }
         if(l->succ == NULL){
             // Ajout en fin de liste
