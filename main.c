@@ -12,25 +12,19 @@ int main(){
     terminal * term = malloc(sizeof(terminal));
     term->courant = creerRacine();
 
-
     
-    mkdir("zzz", term->courant);
+    mkdir("dossier1", term->courant);
     touch("fichier2", term->courant);
     touch("fichier3", term->courant);
-    touch("aaaa", term->courant);
-    touch("bbb", term->courant);
-    touch("zzz", term->courant);
-    
-    ls(term);
+
+    pwd(term);
+    cd("dossier1", term);
     pwd(term);
 
-    term->courant = term->courant->fils->no;
-    mkdir("dossier2", term->courant);
+    cd("", term);
+
     pwd(term);
 
-    term->courant = term->courant->fils->no;
-    pwd(term);
-    
     freeNoeud(term->courant);
     free(term);
     
@@ -53,6 +47,39 @@ void ls(terminal *t){
     }
 }
 
+// A mettre dans readme : Chemins absolus uniquement
+void cd(char* chem, terminal *t){
+    // Cas où le chemin est vide : revenir à la racine
+
+    if(strcmp(chem, "") == 0){
+        t->courant = t->courant->racine;
+        return;
+    }
+    // Cas où le chemin est ".." : remonter d'un dossier
+
+    if(strcmp(chem, "..") == 0){
+        t->courant = t->courant->pere;
+        return;
+    }
+
+    //TODO : gérer les cas ./
+
+    // Cas où le dossier est un fils direct du dossier courant
+    if(*chem != '/'){
+        liste_noeud *aux = t->courant->fils;
+        while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
+            aux = aux->succ;
+        }
+        if(strcmp(aux->no->nom,chem)==0 && aux->no->est_dossier){
+            t->courant = aux->no;
+        }
+    }
+    
+    // Cas où le chemin est absolu : aller au chemin
+    //TODO
+
+}
+
 void pwd(terminal *t){
 
     noeud *aux = t->courant;
@@ -70,6 +97,7 @@ void pwd(terminal *t){
     
     printf("chemin : %s\n", chemin);
 }
+
 
 void touch(char* nom, noeud *pere){
     // Vérification de la conformité du nom
@@ -137,12 +165,17 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
 }
 
 void ajoutFils(noeud *pere, noeud *fils){
+
+    // Cas où le père n'a pas de fils
+
     if(pere->fils == NULL){
         pere->fils = malloc(sizeof(liste_noeud));
         pere->fils->no = fils;
         pere->fils->succ = NULL;
     } else {
-        // Cas où le nouveau fils doit êtres placé en tête
+
+        // Cas où le nouveau fils doit être placé en tête
+
         if(strcmp(fils->nom,pere->fils->no->nom)<0){
             liste_noeud *tmp = pere->fils;
             pere->fils = malloc(sizeof(liste_noeud));
@@ -150,24 +183,37 @@ void ajoutFils(noeud *pere, noeud *fils){
             pere->fils->succ = tmp;
             return;
         }
+
+        // Cas où le nouveau fils doit être placé ailleurs
+        
         liste_noeud *l = pere->fils;
         while(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)>0 ){
             l = l->succ;
         }
-        if(strcmp(fils->nom,l->succ->no->nom)==0){
-            // Le nom du fichier existe déjà
+
+        // Vérification si le nom est déjà pris
+        if(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)==0){
             perror("Nom du fichier déjà pris");
             return;
         }
+        
         if(l->succ == NULL){
             // Ajout en fin de liste
             l->succ = malloc(sizeof(liste_noeud));
+            if(l->succ == NULL){
+                perror("Probleme d'allocation");
+                exit(1);
+            }
             l->succ->no = fils;
             l->succ->succ = NULL;
         } else {
             // Trie les fils dans l'ordre alphabétique
             liste_noeud *tmp = l->succ;
             l->succ = malloc(sizeof(liste_noeud));
+            if(l->succ == NULL){
+                perror("Probleme d'allocation");
+                exit(1);
+            }
             l->succ->no = fils;
             l->succ->succ = tmp;
         }
