@@ -62,10 +62,9 @@ void cd(char* chem, terminal *t){
         return;
     }
 
-    //TODO : gérer les cas ./
-
     // Cas où le dossier est un fils direct du dossier courant
     if(*chem != '/'){
+        //TODO : vérif que le fils existe bien
         liste_noeud *aux = t->courant->fils;
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
             aux = aux->succ;
@@ -73,10 +72,13 @@ void cd(char* chem, terminal *t){
         if(strcmp(aux->no->nom,chem)==0 && aux->no->est_dossier){
             t->courant = aux->no;
         }
+        return;
     }
     
     // Cas où le chemin est absolu : aller au chemin
     //TODO
+
+
 
 }
 
