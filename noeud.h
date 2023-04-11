@@ -1,3 +1,5 @@
+#ifndef NOEUD_H
+#define NOEUD_H
 
 //---- Structures de données ----//
 
@@ -16,24 +18,10 @@ struct liste_noeud {
 };
 typedef struct liste_noeud liste_noeud ;
 
-struct terminal{
-    struct noeud * courant ;
-};
-typedef struct terminal terminal ;
-
-
 //---- Fonctions Principales ----//
-
-void ls(terminal *t);
-void cd(char* chem, terminal *t);
-void pwd(terminal *t);
 
 void touch(char* nom, noeud *pere);
 void mkdir(char* nom, noeud *pere);
-
-void rm(char* chem);
-void cp(char* chem1, char* chem2);
-void mv(char* chem1, char* chem2);
 
 //---- Fonctions auxilaires ----//
 
@@ -45,3 +33,6 @@ void freeNoeud(noeud *no);
 void freeListeNoeud(liste_noeud *l);
 
 bool verifNom(char* nom);
+
+
+#endif
