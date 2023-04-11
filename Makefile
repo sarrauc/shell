@@ -1,6 +1,6 @@
 CC=gcc
 CFLAGS=-Wall
-DEPS=noeud.h terminal.h arbre.h
+DEPS=noeud.h terminal.h arbre.h debug.h
 EXEC=main
 OBJ=main.o noeud.o terminal.o arbre.o
 
