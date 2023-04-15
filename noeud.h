@@ -33,6 +33,7 @@ void freeNoeud(noeud *no);
 void freeListeNoeud(liste_noeud *l);
 
 bool verifNom(char* nom);
+bool isFils(noeud *pere, char *fils);
 
 
 #endif

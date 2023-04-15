@@ -172,3 +172,13 @@ bool verifNom(char* nom){
     return true;
 }
 
+bool isFils(noeud *pere, char *fils){
+    liste_noeud *aux = pere->fils;
+    while(aux != NULL){
+        if(strcmp(aux->no->nom,fils) == 0){
+            return true;
+        }
+        aux = aux->succ;
+    }
+    return false;
+}

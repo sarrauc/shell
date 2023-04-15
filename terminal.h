@@ -5,6 +5,7 @@
 
 struct terminal{
     struct noeud * courant ;
+    struct noeud * racine ;
 };
 typedef struct terminal terminal ;
 
