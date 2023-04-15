@@ -14,7 +14,6 @@ int main(){
 
     terminal * term = malloc(sizeof(terminal));
     term->courant = creerRacine();
-    term->racine = term->courant;
 
     
     mkdir("dossier1", term->courant);
@@ -24,9 +23,9 @@ int main(){
     cd("dossier1", term);
     mkdir("dossier2", term->courant);
 
-    cd("dossier2", term);
+    cd("", term);
 
-    cd("/dossier1", term);
+    cd("/dossier1/dossier2", term);
 
     pwd(term);
 

@@ -62,32 +62,58 @@ void cd(char* chem, terminal *t){
     
     // Cas où le chemin est absolu
 
-    if(chem[0] == '/' ){
+    if(chem[0] == '/'){
+        cd("", t);
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est absolu\n");
-
-        // Récupération du premier fils :
-        char *premier_fils = malloc(sizeof(char) * (strlen(chem) + 1));
-        if(premier_fils == NULL){
+        char *chem2 = malloc(sizeof(char) * (strlen(chem) + 1));
+        if (chem2 == NULL) {
             perror("Probleme d'allocation");
             exit(1);
         }
-        size_t i = 1;
-        for(;chem[i] != '\0'; i++){
-            premier_fils[i-1] = chem[i];
-        }
-        if(DEBUG) printf("DEBUG : ----> valeur de i à la fin de la boucle : %zu\n",i);
-        premier_fils[i] = '\0';
-    
-        if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", premier_fils);
-
-        if(isFils(t->racine, premier_fils)){
-            //TODO
-        }
+        strcpy(chem2, chem);
+        if(DEBUG) printf("DEBUG : ----> valeur de chem2 après copie : %s\n",chem2);
         
-        if(DEBUG) printf("DEBUG : ----> chemin entrée : %s\n",chem);
+        while(chem2[0] == '/'){
+            
+            if (strlen(chem2) > 0) {
+                memmove(chem2, chem2 + 1, strlen(chem2));
+            }
+            if(DEBUG) printf("DEBUG : ----> valeur du chemin après avoir retiré le premier / : %s\n",chem2);
+            char *dossier = malloc(sizeof(char) * (strlen(chem2) + 1));
+            if (dossier == NULL) {
+                perror("Probleme d'allocation");
+                exit(1);
+            }
+
+            size_t i = 0;
+            for(;chem2[i] != '\0' && chem2[i] != '/'; i++){
+                dossier[i] = chem2[i];
+            }
+            dossier[i] = '\0';
+    
+            if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", dossier);
+
+            if(isFils(t->courant, dossier)){
+                cd(dossier, t);
+                if(DEBUG) printf("DEBUG : ----> pwd actuel : ");
+                pwd(t);
+            } else {
+                perror("Le chemin n'existe pas");
+                exit(1);
+            }
+            if(DEBUG) printf("DEBUG : ----> Suite du code après avoir changé de dossier\n");
+            memmove(chem2, chem2 + strlen(dossier), strlen(chem2) - strlen(dossier) + 1);
+            free(dossier);
+            
+        }
+        free(chem2);
+        return;
+    }
+    
+    if(DEBUG) printf("DEBUG : ----> chemin entrée : %s\n",chem);
         perror("Le chemin n'existe pas");
         exit(1);
-    }
+    
 }
 
 void pwd(terminal *t){
