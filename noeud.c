@@ -5,6 +5,7 @@
 #include <ctype.h>
 
 #include "noeud.h"
+#include "debug.h"
 
 //---- Fonctions principales ----//
 
@@ -56,10 +57,9 @@ noeud* creerRacine(){
 
 noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     noeud *n = malloc(sizeof(noeud));
-
     
     if(n == NULL){
-        perror("Probleme d'allocation");
+        perror("Probleme d'allocation pour la création d'un noeud");
         exit(1);
     }
     
@@ -128,6 +128,26 @@ void ajoutFils(noeud *pere, noeud *fils){
         }
         
     }
+}
+
+void supprimerFils(noeud *pere, noeud *fils){
+    if(DEBUG) printf("DEBUG : ----> Appel supprimer fils : suppression du fils %s du père %s\n", fils->nom, pere->nom);
+    liste_noeud *l = pere->fils;
+
+    if(l->no == fils){
+        freeNoeud(l->no);
+        pere->fils = l->succ;
+        return;
+    }
+    while(l->succ != NULL){
+        if(l->succ->no == fils){
+            freeNoeud(l->succ->no);
+            l->succ = l->succ->succ;
+            return;
+        }
+        l = l->succ;
+    }
+    perror("Le fils n'a pas été trouvé");
 }
 
 void freeNoeud(noeud *no){

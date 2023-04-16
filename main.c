@@ -12,9 +12,9 @@
 
 int main(){
 
-    terminal * term = malloc(sizeof(terminal));
-    term->courant = creerRacine();
+    terminal *term = creerTerminal(creerRacine());
 
+    ls(term);
     
     mkdir("dossier1", term->courant);
     touch("fichier2", term->courant);
@@ -28,6 +28,15 @@ int main(){
     cd("/dossier1/dossier2", term);
 
     pwd(term);
+
+    cd("", term);
+
+    pwd(term);
+
+    rm("/dossier1/dossier2", term);
+
+    cd("dossier1",term);
+    ls(term);
 
     freeNoeud(term->courant);
     free(term);

@@ -2,6 +2,7 @@
     "files.associations": {
         "stdio.h": "c",
         "terminal.h": "c",
-        "noeud.h": "c"
+        "noeud.h": "c",
+        "iterator": "c"
     }
 }

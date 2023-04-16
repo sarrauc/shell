@@ -1,6 +1,8 @@
 #ifndef TERMINAL_H
 #define TERMINAL_H
 
+#include "noeud.h"
+
 //---- Structures de données ----//
 
 struct terminal{
@@ -14,5 +16,8 @@ void ls(terminal *t);
 void cd(char* chem, terminal *t);
 void pwd(terminal *t);
 
+//---- Fonctions auxiliaires ----//
+
+terminal* creerTerminal(noeud *courant);
 
 #endif
