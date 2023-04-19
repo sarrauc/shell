@@ -100,7 +100,10 @@ void print(noeud* courant){
 
 
 void printRecu(noeud* courant, int hauteur){
-    if(DEBUG) printf("DEBUG : ----> Appel à printRecu\n");
+    if(DEBUG) {
+        printf("DEBUG : ----> Appel à printRecu\n");
+        printf("DEBUG : ----> père du noeud traité : %s, Noeud traité : %s\n", courant->pere->nom, courant->nom);
+    }
     char* espace = generateurEspace(hauteur);
     if(courant->nom == courant->racine->nom){
         printf("%s\n", courant->nom);
