@@ -46,8 +46,6 @@ noeud* creerRacine(){
     }
 
     n->est_dossier = true;
-    //n->nom = malloc(sizeof(char) * (strlen("root") + 1));
-    //strcpy(n->nom, "root");
     sprintf(n->nom, "root");
     n->pere = n;
     n->racine = n;
@@ -68,8 +66,6 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     n->pere = pere;
     n->racine = racine;
     n->fils = NULL;
-    //n->nom = malloc(sizeof(char) * (strlen(nom) + 1));
-    //strcpy(n->nom, nom);
     sprintf(n->nom, nom);
     return n;
 }
@@ -199,6 +195,17 @@ bool isFils(noeud *pere, char *fils){
             return true;
         }
         aux = aux->succ;
+    }
+    return false;
+}
+
+bool isParent(noeud *parent, noeud *fils){
+    noeud *aux = fils;
+    while(aux != fils->racine){
+        if(aux == parent){
+            return true;
+        }
+        aux = aux->pere;
     }
     return false;
 }

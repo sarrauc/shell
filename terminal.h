@@ -3,23 +3,15 @@
 
 #include "noeud.h"
 
-//---- Structures de données ----//
-
-struct terminal{
-    struct noeud * courant ;
-};
-typedef struct terminal terminal ;
-
 //---- Fonctions Principales ----//
 
-void ls(terminal *t);
-void cd(char* chem, terminal *t);
-void pwd(terminal *t);
+void ls(noeud *courant);
+void cd(char* chem, noeud *courant);
+void pwd(noeud *courant);
 void print(noeud* courant);
-
 //---- Fonctions auxiliaires ----//
 
-terminal* creerTerminal(noeud *courant);
+
 void printRecu(noeud* courant, int hauteur);
 char* generateurEspace(int haut);
 

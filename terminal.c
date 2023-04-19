@@ -11,14 +11,14 @@
 
 //---- Fonctions principales ----//
 
-void ls(terminal *t){
+void ls(noeud *courant){
     if(DEBUG) printf("DEBUG : ----> Appel ls\n");
-    liste_noeud *aux = t->courant->fils;
+    liste_noeud *aux = courant->fils;
 
     if(aux == NULL){
         printf("Le dossier est vide\n");
     } else {
-        printf("ls(%s) : \n", t->courant->nom);
+        printf("ls(%s) : \n", courant->nom);
         while(aux->succ != NULL){
             printf("%s\n", aux->no->nom);
             aux = aux->succ;
@@ -30,33 +30,33 @@ void ls(terminal *t){
     }
 }
 
-void cd(char* chem, terminal *t){
+void cd(char* chem, noeud *courant){
     if(DEBUG) printf("DEBUG : ----> Appel cd\n");
     // Cas où le chemin est vide : revenir à la racine
 
     if(strcmp(chem, "") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est vide\n");
-        t->courant = t->courant->racine;
+        courant = courant->racine;
         return;
     }
     // Cas où le chemin est ".." : remonter d'un dossier
 
     if(strcmp(chem, "..") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est ..\n");
-        t->courant = t->courant->pere;
+        courant = courant->pere;
         return;
     }
 
     // Cas où le dossier est un fils direct du dossier courant
-    if(isFils(t->courant, chem)){
+    if(isFils(courant, chem)){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
-        liste_noeud *aux = t->courant->fils;
+        liste_noeud *aux = courant->fils;
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
             aux = aux->succ;
         }
         if(strcmp(aux->no->nom,chem)==0 ){
             if(aux->no->est_dossier){
-                t->courant = aux->no;   
+                courant = aux->no;   
             } else {
                 perror("Le chemin ne mène pas à un dossier");
                 exit(1);
@@ -67,22 +67,24 @@ void cd(char* chem, terminal *t){
     
     // Cas où le chemin est plus complexe 
 
-    t->courant = chercherNoeud(t, chem, true, false, false, false);
+    courant = chercherNoeud(courant, chem, true, false, false, false);
     return;
 }
 
-void pwd(terminal *t){
+void pwd(noeud *courant){
 
-    noeud *aux = t->courant;
+    noeud *aux = courant;
     char *chemin = "";
 
     do{
-        char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
-        strcpy(tmp, "/");
+        //char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
+        //strcpy(tmp, "/");
+        char tmp[100];
+        sprintf(tmp, "/"); 
         strcat(tmp, aux->nom);
         strcat(tmp, chemin);
         chemin = tmp;
-        free(tmp);
+        //free(tmp);
         aux = aux->pere;
     } while(aux->pere != aux);
     
@@ -96,15 +98,6 @@ void print(noeud* courant){
 
 //---- Fonctions auxiliaires ----//
 
-terminal* creerTerminal(noeud *courant){
-    terminal *t = malloc(sizeof(terminal));
-    if(t == NULL){
-        perror("Probleme d'allocation pour la création d'un terminal");
-        exit(1);
-    }
-    t->courant = courant;
-    return t;
-}
 
 void printRecu(noeud* courant, int hauteur){
     if(DEBUG) printf("DEBUG : ----> Appel à printRecu\n");
