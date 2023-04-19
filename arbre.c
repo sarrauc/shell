@@ -11,16 +11,16 @@
 
 //---- Fonctions principales ----//
 
-void rm(char* chem, terminal *t){
+void rm(char* chem, noeud *courant){
     if(DEBUG) printf("DEBUG : ----> Appel rm\n");
-    chercherNoeud(t,chem, false, true, false, false);
+    chercherNoeud(courant,chem, false, true, false, false);
 }
 
 
 
 //---- Fonctions auxiliaires ----//
 
-noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool is_cp, bool is_mv){
+noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is_cp, bool is_mv){
     if(DEBUG) printf("DEBUG : ----> Appel chercherNoeud\n");
 
     if(is_cd + is_rm + is_cp + is_mv > 1){
@@ -37,26 +37,26 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool is_cp
     strcpy(chem2, chem);
     if(DEBUG) printf("DEBUG : ----> valeur de chem2 après copie : %s\n",chem2);
 
-    terminal *t_aux = NULL;
+    noeud *courant_aux = NULL;
 
     if(chem[0] == '/'){
         if(DEBUG) printf("DEBUG : ----> Recherche d'un noeud avec son chemin absolu\n");
-        t_aux = creerTerminal(t->courant->racine);
+        courant_aux = courant->racine;
     }
     if(chem[0] == '.' && chem[1] == '/'){
         if(DEBUG) printf("DEBUG : ----> Recherche d'un noeud avec son chemin relatif commençant par ./\n");
-        t_aux = creerTerminal(t->courant);
+        courant_aux = courant;
         if (strlen(chem2) > 0) {
             memmove(chem2, chem2 + 1, strlen(chem2));
         }
         if(DEBUG) printf("DEBUG : ----> valeur du chemin après avoir retiré le . : %s\n",chem2);
     }
-    if(t_aux == NULL){
+    if(courant_aux == NULL){
         if(DEBUG) printf("DEBUG : ----> Recherche d'un noeud avec son chemin relatif sans préfixe\n");
         char *temp = "/";
         strcat(temp,chem2);
         chem2=temp;
-        t_aux = creerTerminal(t->courant);
+        courant_aux = courant;
     }
     
     while(chem2[0] == '/'){
@@ -81,18 +81,18 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool is_cp
     
         if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", dossier);
 
-        if(isFils(t_aux->courant, dossier)){
-            cd(dossier, t_aux);
-            if(is_rm && t_aux->courant == t->courant){
+        if(isFils(courant_aux, dossier)){
+            cd(dossier, courant_aux);
+            if(is_rm && courant_aux == courant){
                 perror("Impossible de supprimer le dossier courant");
                 exit(1);
             }
             if(DEBUG) printf("DEBUG : ----> pwd actuel : ");
-            if(DEBUG) pwd(t_aux);
+            if(DEBUG) pwd(courant_aux);
         } else {
             if(strcmp(dossier, "..") == 0){
                 if(DEBUG) printf("DEBUG : ----> Remontée vers le père\n");
-                t_aux->courant = t_aux->courant->pere;
+                courant_aux = courant_aux->pere;
             } else {
                 perror("Le chemin n'existe pas");
                 exit(1);
@@ -104,17 +104,21 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool is_cp
         memmove(chem2, chem2 + strlen(dossier), strlen(chem2) - strlen(dossier) + 1);
         free(dossier);
     }
-    noeud *trouve = t_aux->courant;
+    noeud *trouve = courant_aux;
     free(chem2);
 
     if(is_rm){
-        supprimerFils(t_aux->courant->pere, t_aux->courant);
-        free(t_aux);
+        if(isParent(courant_aux, courant)){
+            perror("Impossible de supprimer ce dossier car il contient le dossier courant");
+            exit(1);
+        }
+        supprimerFils(courant_aux->pere, courant_aux);
+        free(courant_aux);
         return NULL;
     }
 
     if(is_cd || is_cp || is_mv){
-        free(t_aux);
+        free(courant_aux);
         return trouve;
     }
     

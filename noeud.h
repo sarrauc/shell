@@ -35,6 +35,7 @@ void freeListeNoeud(liste_noeud *l);
 
 bool verifNom(char* nom);
 bool isFils(noeud *pere, char *fils);
+bool isParent(noeud *parent, noeud *fils);
 
 
 #endif
