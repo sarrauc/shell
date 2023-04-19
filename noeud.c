@@ -46,8 +46,9 @@ noeud* creerRacine(){
     }
 
     n->est_dossier = true;
-    n->nom = malloc(sizeof(char) * (strlen("root") + 1));
-    strcpy(n->nom, "root");
+    //n->nom = malloc(sizeof(char) * (strlen("root") + 1));
+    //strcpy(n->nom, "root");
+    sprintf(n->nom, "root");
     n->pere = n;
     n->racine = n;
     n->fils = NULL;
@@ -67,9 +68,9 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     n->pere = pere;
     n->racine = racine;
     n->fils = NULL;
-    n->nom = malloc(sizeof(char) * (strlen(nom) + 1));
-    strcpy(n->nom, nom);
-    
+    //n->nom = malloc(sizeof(char) * (strlen(nom) + 1));
+    //strcpy(n->nom, nom);
+    sprintf(n->nom, nom);
     return n;
 }
 
@@ -154,7 +155,6 @@ void freeNoeud(noeud *no){
     if(no->fils != NULL){
         freeListeNoeud(no->fils);
     }
-    free(no->nom);
     free(no);
 }
 
