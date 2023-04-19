@@ -27,11 +27,13 @@ int main(){
 
     cd("/dossier1/dossier2", term);
 
-    pwd(term);
+    // pwd(term);
 
     cd("", term);
 
-    pwd(term);
+    // pwd(term);
+
+    print(term->courant);
 
     rm("/dossier1/dossier2", term);
 
