@@ -16,6 +16,18 @@ void rm(char* chem, noeud *courant){
     chercherNoeud(courant,chem, false, true, false, false);
 }
 
+void cp(char* chem1, char* chem2, noeud *courant){
+    if(DEBUG) printf("DEBUG : ----> Appel cp\n");
+
+    noeud *SrcCopy = chercherNoeud(courant, chem1, false, false, false, false);
+    if(DEBUG) printf("DEBUG : ----> valeur de SrcCopy : %s\n",SrcCopy->nom);
+
+    noeud *PereDestCopy = chercherNoeud(courant, chem2, false, false, true, false);
+    if(DEBUG) printf("DEBUG : ----> valeur de PereDestCopy : %s\n",PereDestCopy->nom);
+
+    ajoutFils(PereDestCopy, copyNoeud(SrcCopy));
+}
+
 
 
 //---- Fonctions auxiliaires ----//
@@ -67,22 +79,22 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is
         }
         if(DEBUG) printf("DEBUG : ----> valeur du chemin après avoir retiré le premier / : %s\n",chem2);
 
-        char *dossier = malloc(sizeof(char) * (strlen(chem2) + 1));
-        if (dossier == NULL) {
+        char *fils = malloc(sizeof(char) * (strlen(chem2) + 1));
+        if (fils == NULL) {
             perror("Probleme d'allocation");
             exit(1);
         }
 
         size_t i = 0;
         for(;chem2[i] != '\0' && chem2[i] != '/'; i++){
-            dossier[i] = chem2[i];
+            fils[i] = chem2[i];
         }
-        dossier[i] = '\0';
+        fils[i] = '\0';
     
-        if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", dossier);
+        if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", fils);
 
-        if(isFils(courant_aux, dossier)){
-            cd(dossier, courant_aux);
+        if(isFils(courant_aux, fils)){
+            cd(fils, courant_aux);
             if(is_rm && courant_aux == courant){
                 perror("Impossible de supprimer le dossier courant");
                 exit(1);
@@ -90,19 +102,23 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is
             if(DEBUG) printf("DEBUG : ----> pwd actuel : ");
             if(DEBUG) pwd(courant_aux);
         } else {
-            if(strcmp(dossier, "..") == 0){
+            if(strcmp(fils, "..") == 0){
                 if(DEBUG) printf("DEBUG : ----> Remontée vers le père\n");
                 courant_aux = courant_aux->pere;
             } else {
-                perror("Le chemin n'existe pas");
-                exit(1);
+                if(is_cp && !containsSlash(fils)){
+                    return courant_aux;
+                } else {
+                    perror("Le chemin n'existe pas");
+                    exit(1);
+                }
             }
         }
-        if(DEBUG) printf("DEBUG : ----> Suite du code après avoir changé de dossier\n");
+        if(DEBUG) printf("DEBUG : ----> Suite du code après avoir changé de fils\n");
         if(DEBUG) printf("DEBUG : ----> valeur de chem2 : %s\n",chem2);
-        if(DEBUG) printf("DEBUG : ----> valeur de dossier : %s\n",dossier);
-        memmove(chem2, chem2 + strlen(dossier), strlen(chem2) - strlen(dossier) + 1);
-        free(dossier);
+        if(DEBUG) printf("DEBUG : ----> valeur de fils : %s\n",fils);
+        memmove(chem2, chem2 + strlen(fils), strlen(chem2) - strlen(fils) + 1);
+        free(fils);
     }
     noeud *trouve = courant_aux;
     free(chem2);
@@ -124,4 +140,13 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is
     
     perror("Erreur dans la fonction chercherNoeud_ChemAbsolu : aucun booléen n'est à true");
     exit(1);
+}
+
+bool containsSlash(char *fils){
+    for(size_t i = 0; fils[i] != '\0'; i++){
+        if(fils[i] == '/'){
+            return true;
+        }
+    }
+    return false;
 }

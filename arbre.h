@@ -14,5 +14,6 @@ void mv(char* chem1, char* chem2, noeud *courant);
 
 noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is_cp, bool is_mv);
 
+bool containsSlash(char *fils);
 
 #endif

@@ -27,6 +27,9 @@ void mkdir(char* nom, noeud *pere);
 
 noeud* creerRacine();
 noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier);
+noeud* copyNoeud(noeud *noeud);
+liste_noeud* copyListeNoeud(liste_noeud *l);
+
 void ajoutFils(noeud *pere, noeud *fils);
 void supprimerFils(noeud *pere, noeud *fils);
 

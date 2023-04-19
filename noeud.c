@@ -66,8 +66,53 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     n->pere = pere;
     n->racine = racine;
     n->fils = NULL;
-    sprintf(n->nom, nom);
+    sprintf(n->nom, "%s", nom);
     return n;
+}
+
+noeud* copyNoeud(noeud *n){
+    if(n==NULL){
+        return NULL;
+    }
+
+    noeud *n_copy = malloc(sizeof(noeud));
+    
+    if(n_copy == NULL){
+        perror("Probleme d'allocation pour la copie d'un noeud");
+        exit(1);
+    }
+    
+    n_copy->est_dossier = n->est_dossier;
+    n_copy->pere = n->pere;
+    n_copy->racine = n->racine;
+    n_copy->fils = copyListeNoeud(n->fils);
+    sprintf(n_copy->nom, "%s", n->nom);
+    return n_copy;
+}
+
+liste_noeud* copyListeNoeud(liste_noeud *l){
+    if(l == NULL){
+        return NULL;
+    }
+
+    liste_noeud *l_copy = malloc(sizeof(liste_noeud));
+
+    if(l_copy == NULL){
+        perror("Probleme d'allocation pour la copie d'une liste de noeud");
+        exit(1);
+    }
+
+    liste_noeud *aux = l_copy;
+
+    while(aux->succ != NULL){
+        aux->no = copyNoeud(l->no);
+        aux->succ = malloc(sizeof(liste_noeud));
+        aux = aux->succ;
+        l = l->succ;
+    }
+    aux->no = copyNoeud(l->no);
+
+    return l_copy;
 }
 
 void ajoutFils(noeud *pere, noeud *fils){
