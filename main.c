@@ -29,8 +29,10 @@ int main(){
 
     pwd(courant);
 
-    rm("/dossier1", courant);
+    // rm("/dossier1", courant);
 
+
+    print(courant);
 
     freeNoeud(courant);
     

@@ -7,6 +7,10 @@
 #include "noeud.h"
 #include "debug.h"
 
+
+#include "terminal.h"
+
+
 //---- Fonctions principales ----//
 
 void touch(char* nom, noeud *pere){
@@ -116,7 +120,11 @@ liste_noeud* copyListeNoeud(liste_noeud *l){
 }
 
 void ajoutFils(noeud *pere, noeud *fils){
-
+    if(DEBUG) {
+        printf("DEBUG : ----> Appel ajoutFils\n");
+        printf("DEBUG : ----> etat des fils de %s avant ajout :\n", pere->nom);
+        ls(pere);
+    }
     // Cas où le père n'a pas de fils
 
     if(pere->fils == NULL){

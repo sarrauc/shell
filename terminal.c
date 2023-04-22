@@ -91,4 +91,52 @@ void pwd(noeud *courant){
     printf("chemin : %s\n", chemin);
 }
 
+void print(noeud* courant){
+    if(DEBUG) printf("DEBUG : ----> Appel à print\n");
+    printRecu(courant->racine, 0);
+}
+
 //---- Fonctions auxiliaires ----//
+
+
+void printRecu(noeud* courant, int hauteur){
+    if(DEBUG) {
+        printf("DEBUG : ----> Appel à printRecu\n");
+        printf("DEBUG : ----> père du noeud traité : %s, Noeud traité : %s\n", courant->pere->nom, courant->nom);
+    }
+    char* espace = generateurEspace(hauteur);
+    if(courant->nom == courant->racine->nom){
+        printf("%s\n", courant->nom);
+    }else{
+        if(courant->est_dossier){
+        printf("%s|_ @ %s \n", espace, courant->nom);
+        }else{
+            printf("%s|_%s \n", espace, courant->nom);
+        }
+    }
+    if(courant->fils==NULL){
+        return;
+    }
+    liste_noeud* fils = courant->fils;
+    while(fils!= NULL){
+        printRecu(fils->no, hauteur+2);
+        fils = fils->succ;
+    }
+}
+
+char* generateurEspace(int haut){
+    if(DEBUG) printf("DEBUG : ----> Appel à générateur espace\n");
+    char*result="";
+    if(haut!=0){
+        result = malloc(sizeof(char*)*haut);
+    }
+    if(result==NULL){
+        perror("l'allocation de la memoire pour la répétition 'espaces n'a pas fonctionné");
+        exit(1);
+    }
+    char* espace = " ";
+    for (size_t i = 0; i < haut; ++i){
+        strcpy(result+i,espace);
+    }
+    return result;
+}
