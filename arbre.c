@@ -13,29 +13,42 @@
 
 void rm(char* chem, noeud *courant){
     if(DEBUG) printf("DEBUG : ----> Appel rm\n");
-    chercherNoeud(courant,chem, false, true, false, false);
+    chercherNoeud(courant,chem, false, true, false);
 }
 
 void cp(char* chem1, char* chem2, noeud *courant){
     if(DEBUG) printf("DEBUG : ----> Appel cp\n");
 
-    noeud *SrcCopy = chercherNoeud(courant, chem1, false, false, false, false);
+    noeud *SrcCopy = chercherNoeud(courant, chem1, false, false, false);
     if(DEBUG) printf("DEBUG : ----> valeur de SrcCopy : %s\n",SrcCopy->nom);
 
-    noeud *PereDestCopy = chercherNoeud(courant, chem2, false, false, true, false);
+    noeud *PereDestCopy = chercherNoeud(courant, chem2, false, false, true);
     if(DEBUG) printf("DEBUG : ----> valeur de PereDestCopy : %s\n",PereDestCopy->nom);
 
     ajoutFils(PereDestCopy, copyNoeud(SrcCopy));
+}
+
+void mv(char* chem1, char* chem2, noeud *courant){
+    if(DEBUG) printf("DEBUG : ----> Appel mv\n");
+
+    noeud *SrcMv = chercherNoeud(courant, chem1, false, false, false);
+    if(DEBUG) printf("DEBUG : ----> valeur de SrcMv : %s\n",SrcMv->nom);
+
+    noeud *PereDestMv = chercherNoeud(courant, chem2, false, false, true);
+    if(DEBUG) printf("DEBUG : ----> valeur de PereDestCopy : %s\n",PereDestMv->nom);
+
+    supprimerFils(SrcMv->pere, SrcMv);
+    ajoutFils(PereDestMv, SrcMv);
 }
 
 
 
 //---- Fonctions auxiliaires ----//
 
-noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is_cp, bool is_mv){
+noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool dont_exist){
     if(DEBUG) printf("DEBUG : ----> Appel chercherNoeud\n");
 
-    if(is_cd + is_rm + is_cp + is_mv > 1){
+    if(is_cd + is_rm + dont_exist > 1){
         perror("Erreur : plusieurs booléens sont à true");
         exit(1);
     }
@@ -106,7 +119,7 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is
                 if(DEBUG) printf("DEBUG : ----> Remontée vers le père\n");
                 courant_aux = courant_aux->pere;
             } else {
-                if(is_cp && !containsSlash(fils)){
+                if(dont_exist && !containsSlash(fils)){
                     return courant_aux;
                 } else {
                     perror("Le chemin n'existe pas");
@@ -133,7 +146,7 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool is
         return NULL;
     }
 
-    if(is_cd || is_cp || is_mv){
+    if(is_cd || dont_exist){
         free(courant_aux);
         return trouve;
     }
