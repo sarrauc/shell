@@ -3,6 +3,8 @@
         "stdio.h": "c",
         "terminal.h": "c",
         "noeud.h": "c",
-        "iterator": "c"
+        "iterator": "c",
+        "stdbool.h": "c",
+        "stdlib.h": "c"
     }
 }

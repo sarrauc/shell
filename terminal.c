@@ -94,9 +94,9 @@ void pwd(terminal *t){
     printf("chemin : %s\n", chemin);
 }
 
-void print(noeud* courant){
+void print(terminal *t){
     if(DEBUG) printf("DEBUG : ----> Appel à print\n");
-    printRecu(courant->racine, 0);
+    printRecu(t->courant->racine, 0);
 }
 
 

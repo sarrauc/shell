@@ -33,10 +33,12 @@ int main(){
 
     pwd(term);
 
-    rm("/dossier1/dossier2", term);
+    //rm("/dossier1/dossier2", term);
 
     cd("dossier1",term);
     ls(term);
+
+    print(term);
 
     freeNoeud(term->courant);
     free(term);
