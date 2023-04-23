@@ -6,7 +6,7 @@
 //---- Fonctions Principales ----//
 
 void ls(noeud *courant);
-void cd(char* chem, noeud *courant);
+void cd(char* chem, noeud **courant);
 void pwd(noeud *courant);
 void print(noeud* courant);
 //---- Fonctions auxiliaires ----//

@@ -30,20 +30,23 @@ void ls(noeud *courant){
     }
 }
 
-void cd(char* chem, noeud *courant){
+void cd(char* chem, noeud **adresse_courant){
+    noeud *courant = *adresse_courant;
+
     if(DEBUG) printf("DEBUG : ----> Appel cd\n");
+    if(DEBUG) printf("DEBUG : ----> Chemin : %s\n",chem);
     // Cas où le chemin est vide : revenir à la racine
 
     if(strcmp(chem, "") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est vide\n");
-        courant = courant->racine;
+        *adresse_courant = courant->racine;
         return;
     }
     // Cas où le chemin est ".." : remonter d'un dossier
 
     if(strcmp(chem, "..") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est ..\n");
-        courant = courant->pere;
+        *adresse_courant = courant->pere;
         return;
     }
 
@@ -51,12 +54,22 @@ void cd(char* chem, noeud *courant){
     if(isFils(courant, chem)){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
         liste_noeud *aux = courant->fils;
+        
+        if(DEBUG) printf("DEBUG : ----> aux->no->nom : %s\n", aux->no->nom);
+        if(DEBUG) printf("DEBUG : ----> chem : %s\n", chem);
+
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
+            //if(strcmp(aux->no->nom,chem)==0){
+            //   break;
+            //}
             aux = aux->succ;
         }
         if(strcmp(aux->no->nom,chem)==0 ){
+            if(DEBUG) printf("DEBUG : ----> Marqueur\n");
             if(aux->no->est_dossier){
-                courant = aux->no;   
+                printf("adresse courant : %s\n", (*adresse_courant)->nom);
+                *adresse_courant = aux->no; 
+                printf("adresse courant : %s\n", (*adresse_courant)->nom);  
             } else {
                 perror("Le chemin ne mène pas à un dossier");
                 exit(1);
@@ -66,8 +79,8 @@ void cd(char* chem, noeud *courant){
     }
     
     // Cas où le chemin est plus complexe 
-
-    courant = chercherNoeud(courant, chem, true, false, false, false);
+    *adresse_courant = chercherNoeud(courant, chem, true, false, false);
+    
     return;
 }
 

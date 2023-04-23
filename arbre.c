@@ -107,13 +107,15 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool do
         if(DEBUG) printf("DEBUG : ----> Nom du fils en chemin absolu trouvé : %s\n", fils);
 
         if(isFils(courant_aux, fils)){
-            cd(fils, courant_aux);
-            if(is_rm && courant_aux == courant){
+            cd(fils, &courant_aux);
+            
+            if(is_rm && (courant_aux == courant)){
                 perror("Impossible de supprimer le dossier courant");
                 exit(1);
             }
+            
             if(DEBUG) printf("DEBUG : ----> pwd actuel : ");
-            if(DEBUG) pwd(courant_aux);
+            //if(DEBUG) pwd(courant_aux);
         } else {
             if(strcmp(fils, "..") == 0){
                 if(DEBUG) printf("DEBUG : ----> Remontée vers le père\n");
@@ -135,7 +137,6 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool do
     }
     noeud *trouve = courant_aux;
     free(chem2);
-
     if(is_rm){
         if(isParent(courant_aux, courant)){
             perror("Impossible de supprimer ce dossier car il contient le dossier courant");
@@ -143,6 +144,7 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool do
         }
         supprimerFils(courant_aux->pere, courant_aux);
         free(courant_aux);
+
         return NULL;
     }
 
@@ -150,7 +152,6 @@ noeud* chercherNoeud(noeud *courant, char *chem, bool is_cd, bool is_rm, bool do
         free(courant_aux);
         return trouve;
     }
-    
     perror("Erreur dans la fonction chercherNoeud_ChemAbsolu : aucun booléen n'est à true");
     exit(1);
 }
