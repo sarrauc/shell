@@ -11,14 +11,14 @@
 
 //---- Fonctions principales ----//
 
-void ls(noeud *courant){
+void ls(terminal *t){
     if(DEBUG) printf("DEBUG : ----> Appel ls\n");
-    liste_noeud *aux = courant->fils;
+    liste_noeud *aux = t->courant->fils;
 
     if(aux == NULL){
         printf("Le dossier est vide\n");
     } else {
-        printf("ls(%s) : \n", courant->nom);
+        printf("ls(%s) : \n", t->courant->nom);
         while(aux->succ != NULL){
             printf("%s\n", aux->no->nom);
             aux = aux->succ;
@@ -30,34 +30,28 @@ void ls(noeud *courant){
     }
 }
 
-void cd(char* chem, noeud **adresse_courant){
-    noeud *courant = *adresse_courant;
-
+void cd(char* chem, terminal *t){
     if(DEBUG) printf("DEBUG : ----> Appel cd\n");
     if(DEBUG) printf("DEBUG : ----> Chemin : %s\n",chem);
     // Cas où le chemin est vide : revenir à la racine
 
     if(strcmp(chem, "") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est vide\n");
-        *adresse_courant = courant->racine;
+        t->courant = t->courant->racine;
         return;
     }
     // Cas où le chemin est ".." : remonter d'un dossier
 
     if(strcmp(chem, "..") == 0){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est ..\n");
-        *adresse_courant = courant->pere;
+        t->courant = t->courant->pere;
         return;
     }
 
     // Cas où le dossier est un fils direct du dossier courant
-    if(isFils(courant, chem)){
+    if(isFils(t->courant, chem)){
         if(DEBUG) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
-        liste_noeud *aux = courant->fils;
-        
-        if(DEBUG) printf("DEBUG : ----> aux->no->nom : %s\n", aux->no->nom);
-        if(DEBUG) printf("DEBUG : ----> chem : %s\n", chem);
-
+        liste_noeud *aux = t->courant->fils;
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
             //if(strcmp(aux->no->nom,chem)==0){
             //   break;
@@ -67,9 +61,7 @@ void cd(char* chem, noeud **adresse_courant){
         if(strcmp(aux->no->nom,chem)==0 ){
             if(DEBUG) printf("DEBUG : ----> Marqueur\n");
             if(aux->no->est_dossier){
-                printf("adresse courant : %s\n", (*adresse_courant)->nom);
-                *adresse_courant = aux->no; 
-                printf("adresse courant : %s\n", (*adresse_courant)->nom);  
+                t->courant = aux->no;   
             } else {
                 perror("Le chemin ne mène pas à un dossier");
                 exit(1);
@@ -79,25 +71,23 @@ void cd(char* chem, noeud **adresse_courant){
     }
     
     // Cas où le chemin est plus complexe 
-    *adresse_courant = chercherNoeud(courant, chem, true, false, false);
-    
+
+    t->courant = chercherNoeud(t, chem, true, false, false);
     return;
 }
 
-void pwd(noeud *courant){
+void pwd(terminal *t){
 
-    noeud *aux = courant;
+    noeud *aux = t->courant;
     char *chemin = "";
 
     do{
-        //char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
-        //strcpy(tmp, "/");
-        char tmp[100];
-        sprintf(tmp, "/"); 
+        char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
+        strcpy(tmp, "/");
         strcat(tmp, aux->nom);
         strcat(tmp, chemin);
         chemin = tmp;
-        //free(tmp);
+        free(tmp);
         aux = aux->pere;
     } while(aux->pere != aux);
     
@@ -109,14 +99,22 @@ void print(noeud* courant){
     printRecu(courant->racine, 0);
 }
 
+
+
 //---- Fonctions auxiliaires ----//
 
+terminal* creerTerminal(noeud *courant){
+    terminal *t = malloc(sizeof(terminal));
+    if(t == NULL){
+        perror("Probleme d'allocation pour la création d'un terminal");
+        exit(1);
+    }
+    t->courant = courant;
+    return t;
+}
 
 void printRecu(noeud* courant, int hauteur){
-    if(DEBUG) {
-        printf("DEBUG : ----> Appel à printRecu\n");
-        printf("DEBUG : ----> père du noeud traité : %s, Noeud traité : %s\n", courant->pere->nom, courant->nom);
-    }
+    if(DEBUG) printf("DEBUG : ----> Appel à printRecu\n");
     char* espace = generateurEspace(hauteur);
     if(courant->nom == courant->racine->nom){
         printf("%s\n", courant->nom);
