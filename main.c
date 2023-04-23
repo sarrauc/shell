@@ -12,27 +12,34 @@
 
 int main(){
 
-    noeud *courant = creerRacine();
+    terminal *term = creerTerminal(creerRacine());
 
-    ls(courant);
+    ls(term);
     
-    mkdir("dossier1", courant);
-    touch("fichier2", courant);
-    touch("fichier3", courant);
+    mkdir("dossier1", term->courant);
+    touch("fichier2", term->courant);
+    touch("fichier3", term->courant);
    
-    cd("dossier1", courant);
-    mkdir("dossier2", courant);
+    cd("dossier1", term);
+    mkdir("dossier2", term->courant);
 
-    cd("", courant);
+    cd("", term);
 
-    cd("/dossier1/dossier2", courant);
+    cd("/dossier1/dossier2", term);
 
-    pwd(courant);
+    pwd(term);
 
-    rm("/dossier1", courant);
+    cd("", term);
 
+    pwd(term);
 
-    freeNoeud(courant);
+    rm("/dossier1/dossier2", term);
+
+    cd("dossier1",term);
+    ls(term);
+
+    freeNoeud(term->courant);
+    free(term);
     
 
 }
