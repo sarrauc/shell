@@ -1,0 +1,15 @@
+ls
+mkdir dossier1
+touch fichier2 
+touch fichier3
+cd dossier1
+mkdir dossier2 term->courant
+cd
+cd /dossier1/dossier2
+pwd
+cd 
+pwd
+rm /dossier1/dossier2
+cd dossier1
+ls
+print
