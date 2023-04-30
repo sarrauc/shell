@@ -13,7 +13,7 @@
 //---- Main ----//
 
 int main(int argc, char* argv[]){
-
+    
     terminal *term = creerTerminal(creerRacine());
 
     // if(argc>1){
@@ -25,7 +25,8 @@ int main(int argc, char* argv[]){
     // }
     // else{
         if(DEBUG) printf("DEBUG : ----> Début main\n");
-        FILE *test = fopen(argv[1],"r");
+        //FILE *test = fopen(argv[1],"r");
+        FILE *test = fopen("test.txt","r");
         if(test==NULL){
             perror("Erreur lors de l'ouverture du fichier");
         }
@@ -190,7 +191,7 @@ char * getCommandeOuArgument(int taille, FILE* texte, int argOrCom){
     }
     if(DEBUG) printf("DEBUG : ----> entrée dans le while");
     while((c=fgetc(texte) != EOF) || (strcmp((char)c,"\n")!=0)){
-        if(strcmp((char)c," ")==0){
+        if(strcmp((char)c,' ')==0){
             if(DEBUG) {
                 printf("DEBUG : ----> cas ou on trouve un espace");
                 printf("DEBUG : ----> result : %s", result);

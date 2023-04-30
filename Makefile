@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-Wall
+CFLAGS=-Wall -ggdb
 DEPS=noeud.h terminal.h arbre.h debug.h
 EXEC=main
 OBJ=main.o noeud.o terminal.o arbre.o
