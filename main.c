@@ -22,12 +22,12 @@ int main(int argc, char* argv[]){
         perror("Le fichier n'est pas un .txt");
         exit(1);
     }
-    
+
     terminal *term = creerTerminal(creerRacine());
 
     // Stockage de toutes les commandes lues dans le fichier
     // char *** args = get_command_args(argv[1]);
-    char *** args = get_command_args("test.txt");
+    char *** args = get_command_args(argv[1]);
 
     int commande = 0;
 
