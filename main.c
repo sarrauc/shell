@@ -16,6 +16,12 @@ int main(int argc, char* argv[]){
     
     terminal *term = creerTerminal(creerRacine());
 
+    char* ls = "ls";
+    char* cd = "cd";
+    char* mkdir = "mkdir";
+
+    char** commandes = {ls, cd, mkdir};
+
     // if(argc>1){
     //     perror("Un seul argument est attendu");
     // }
@@ -38,7 +44,7 @@ int main(int argc, char* argv[]){
                 if(DEBUG) printf("DEBUG : ----> entrée boucle while\n");
                 // faire une fonction qui compte le nombre de char sur une ligne
                 // remettre le pointeur à sa position initiale dans cette fonction
-                int taille_ligne = comptCharLigne(test)+1;
+                int taille_ligne = comptCharLigne(test);
                 if(DEBUG){
                     printf("DEBUG : ----> taille-ligne = %d\n",taille_ligne);
                 } 
@@ -56,50 +62,49 @@ int main(int argc, char* argv[]){
                 if(ligneLue != NULL){
                     if(DEBUG) printf("DEBUG : ----> début analyse ligne\n");
                     // while lecture de ligne pas égal à null lire une ligne
-                    // aller jusqu'à espace en lisant commande
-                    fseek(test,-taille_ligne,SEEK_CUR);
-                    char * commande = getCommandeOuArgument(taille_ligne, test, 0);
-                    char * argument_1 = getCommandeOuArgument(taille_ligne, test, 0);
-                    char * argument_2 = getCommandeOuArgument(taille_ligne,test,1);
+                    // lire ligne lue, repérer la commande et les arguments et renovyer sous forme de tableau de tableau de char
+                    char** result = malloc(10*sizeof(char*));
+                    analyseLigne(result,ligneLue, taille_ligne);
                     // lancer la bonne commande avec bons arguments
-                    if(strcmp(commande,"ls")==0){
+                    if(result[0]==commandes[0]){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction ls\n");
                         ls(term);
                     }
-                    else if(strcmp(commande,"cd")==0){
+                    else if(result[0]==commandes[1]){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction cd\n");
-                        cd(argument_1,term);
+                        cd(result[1],term);
                     }
-                    else if(strcmp(commande,"pwd")==0){
+                    else if(strcmp(result[0],"pwd")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction pwd\n");
                         pwd(term);
                     }
-                    else if(strcmp(commande,"mkdir")==0){
+                    else if(result[0]==commandes[3]){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction mkdir\n");
-                        mkdir(argument_1, term->courant);
+                        mkdir(result[1], term->courant);
                     }
-                    else if(strcmp(commande,"touch")==0){
+                    else if(strcmp(result[0],"touch")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction touch\n");
-                        touch(argument_1, term->courant);
+                        touch(result[1], term->courant);
                     }
-                    else if(strcmp(commande,"rm")==0){
+                    else if(strcmp(result[0],"rm")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction rm\n");
-                        rm(argument_1, term);
+                        rm(result[1], term);
                     }
-                    else if(strcmp(commande,"cp")==0){
+                    else if(strcmp(result[0],"cp")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction cp\n");
-                        cp(argument_1,argument_2,term);
+                        cp(result[1],result[2],term);
                     }
-                    else if(strcmp(commande,"mv")==0){
+                    else if(strcmp(result[0],"mv")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction mv\n");
-                        mv(argument_1,argument_2,term);
+                        mv(result[1],result[2],term);
                     }
-                    else if(strcmp(commande,"print")==0){
+                    else if(strcmp(result[0],"print")==0){
                         if(DEBUG) printf("DEBUG : ----> lancement fonction print\n");
                         print(term);
                     }
                     else{
                         perror("Erreur lors de la détection de commande");
+                        exit(1);
                     }
                     // remettre le pointeur début autre ligne = automatique
                 }else{
@@ -152,63 +157,23 @@ int comptCharLigne(FILE* texte){
         ++compteur;
         if(DEBUG) printf("DEBUG : ----> lecture char %c, et compteur : %d \n", c,compteur);
     }
-    return compteur;
+    return compteur+1;
 }
 
-char * getCommandeOuArgument(int taille, FILE* texte, int argOrCom){
-    if(DEBUG){
-        printf("DEBUG : ----> sortie main\n");
-        printf("DEBUG : ----> Entrée getCommandeOuArgument\n");
+void analyseLigne(char** result,char *ligneLue, int taille_ligne){
+    if(DEBUG) {
+        printf("DEBUG : ----> sortie main");
+        printf("DEBUG : ----> entrée analyseLigne");
     }
-
-    if(DEBUG) printf("DEBUG : ----> non\n");
-
-    char* result = malloc(taille*sizeof(char));
-    if(result==NULL){
-        perror("Problème d'allocation dans fonction getCommandeOuArgument\n");
-        exit(1);
-    }
-
-    if(DEBUG) printf("DEBUG : ----> oui \n");
-
-    int i = 0;
-
-    if(DEBUG) printf("DEBUG : ----> très proche");
-
-    int c = 0;
-
-    if(DEBUG) printf("DEBUG : ----> on approche");
-
-    char* condition = "";
-
-    if(DEBUG) printf("DEBUG : ----> peut-être");
-
-    if(argOrCom==0){
-        condition = " ";
-    }
-    else{
-        condition = "                   \n";
-    }
-    if(DEBUG) printf("DEBUG : ----> entrée dans le while");
-    while((c=fgetc(texte) != EOF) || (strcmp((char)c,"\n")!=0)){
-        if(strcmp((char)c,' ')==0){
-            if(DEBUG) {
-                printf("DEBUG : ----> cas ou on trouve un espace");
-                printf("DEBUG : ----> result : %s", result);
-            }
-            break;
+    int i=0;
+    int flag = 0;
+    int arg = 0;
+    while(ligneLue[i]!= '\n'){
+        if(ligneLue[i]==' '){
+            memmove(result[arg], ligneLue, i-flag);
+            flag = i;
+            ++arg;
         }
-        else{
-            result[i] = c;
-            ++i;
-            if(DEBUG) printf("DEBUG : ----> evolution result : %s, i : %d", result, i);
-        }
+        ++i;
     }
-    if(DEBUG) printf("DEBUG : ----> avant le memmove résultat : %s", result);
-    memmove(result, result, i);
-    if(DEBUG) printf("DEBUG : ----> après le memmove résultat : %s", result);
-    return result;
 }
-
-
-

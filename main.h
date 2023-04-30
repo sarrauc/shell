@@ -3,6 +3,6 @@
 
     bool isTxt(char* fichier);
     int comptCharLigne(FILE* texte);
-    char * getCommandeOuArgument(int taille, FILE* texte, int argOrCom);
+    void analyseLigne(char** result,char *ligneLue, int taille_ligne);
 
 #endif
