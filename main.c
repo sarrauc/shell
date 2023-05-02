@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <ctype.h>
+#include <assert.h>
 
 #include "noeud.h"
 #include "terminal.h"
@@ -10,141 +11,206 @@
 #include "main.h"
 #include "debug.h"
 
+#define GDB 0
+
 //---- Main ----//
 
 int main(int argc, char* argv[]){
 
-    if(argc>2){
+    char *** commands;
+    
+    if(!GDB){
+        if(argc>2){
         perror("Un seul argument est attendu");
         exit(1);
+        }
+        if(!isTxt(argv[1])){
+            perror("Le fichier n'est pas un .txt");
+            exit(1);
+        }
+        commands = get_commands(argv[1]);
+    }else{
+        commands = get_commands("test.txt");
     }
-    if(!isTxt(argv[1])){
-        perror("Le fichier n'est pas un .txt");
-        exit(1);
-    }
+    
 
     terminal *term = creerTerminal(creerRacine());
 
-    // Stockage de toutes les commandes lues dans le fichier
-    // char *** args = get_command_args(argv[1]);
-    char *** args = get_command_args(argv[1]);
 
-    int commande = 0;
+    
+    
 
-    // compte le nombre de lignes et de commande
-    while(args[commande] != NULL) {
-        int arg = 0;
-        while(args[commande][arg]!=NULL){
-            arg++;
-        }
-        // cherche la bonne commande
-        if(strcmp(args[commande][0],"ls")==0)
-            printf("ls\n");
-        else if(strcmp(args[commande][0],"pwd")==0)
-            printf("pwd\n");
-        else if(strcmp(args[commande][0],"mkdir")==0)
-            printf("mkdir\n");
-        else if(strcmp(args[commande][0],"rmdir")==0)
-            printf("rmdir\n");
-        else if(strcmp(args[commande][0],"rm")==0)
-            printf("rm\n");
-        else if(strcmp(args[commande][0],"cat")==0)
-            printf("cat\n");
-        else if(strcmp(args[commande][0],"exit")==0)
-            printf("exit\n");
-        else
-            printf("Invalid command\n");
-        // free cette ligne
-        for(int i = 0; i < arg; i++) {
-            free(args[commande][i]);
-        }
-        commande++;
+    //get size of the commands array
+    int numCommands = 0;
+
+    while(commands[numCommands] != NULL) {
+        numCommands++;
     }
 
-    // why ?
-    //create iterator over commandes
-    // for(int i = 0; i < commande; i++) {
-    //     printf("commande %d: %s\n", i, args[i]);
-    // } printf("\n");
+    //print number of commands
+    if (DEBUG) printf("Number of commands: %d\n", numCommands);
 
-    // printf("command: ");
+    //get number of args in each command, allocate depending on numCommands
+    int * arg = malloc(sizeof(int) * numCommands);
 
-    // if else à répétition
+    //for i, j, print each command with its arguments
+    for(int i = 0; i < numCommands; i++) {
+        //get number of args in each command
+        arg[i] = 0;
+        while(commands[i][arg[i]] != NULL) {
+            arg[i]++;
+        }
+        //print each command with its arguments
 
-    //print the args after the command
-    // for(int i = 1; i < commande; i++) {
-    //     printf(" %s", args[i]);
-    // }
+        if(DEBUG) printf("Command %d: ", i + 1);
+
+        //if command matches print command, else print command not found
+        if(strcmp(commands[i][0], "ls") == 0) {
+            if (DEBUG) printf("ls\n");
+            assert(arg[i]==1);
+            ls(term);
+        } else if(strcmp(commands[i][0], "pwd") == 0) {
+            if (DEBUG) printf("pwd\n");
+            assert(arg[i]==1);
+            pwd(term);
+        } else if(strcmp(commands[i][0], "print") == 0) {
+            if (DEBUG) printf("print\n");
+            assert(arg[i]==1);
+            print(term);
+        } else if(strcmp(commands[i][0], "cd") == 0) {
+            if(DEBUG) printf("cd\n");
+            if(arg[i]>2){
+                perror("la fonction cd ne prend qu'un argument maximum");
+                exit(1);
+            }
+            if(arg[i]==1){
+                cd("", term);
+            }else{
+                cd(commands[i][1], term);
+            }
+        } else if(strcmp(commands[i][0], "mkdir") == 0) {
+            if (DEBUG) printf("mkdir\n");
+            assert(arg[i]==2);
+            mkdir(commands[i][1], term->courant);
+
+        } else if(strcmp(commands[i][0], "touch") == 0) {
+            if (DEBUG) printf("touch\n");
+            assert(arg[i]==2);
+            touch(commands[i][1], term->courant);
+        }  else if(strcmp(commands[i][0], "rm") == 0) {
+            if (DEBUG) printf("rm\n");
+            assert(arg[i]==2);
+            rm(commands[i][1], term);
+        }  else if(strcmp(commands[i][0], "cp") == 0) {
+            if (DEBUG) printf("cp\n");
+            assert(arg[i]==3);
+            cp(commands[i][1],commands[i][2], term);
+        }else if(strcmp(commands[i][0], "mv") == 0) {
+            if (DEBUG) printf("mv\n");
+            assert(arg[i]==3);
+            mv(commands[i][1],commands[i][2], term);
+        } else {
+            printf("Command '%s' not found\n", commands[i][0]);
+        }
+
+        
+        if (DEBUG){
+            //print args (if any)
+            if(arg[i] > 1) printf("Arguments: ");
+            for(int j = 1; j < arg[i]; j++) {
+            printf("%s ", commands[i][j]);
+            }
+            if(arg[i] > 1) printf("\n\n");
+        }
+
+        // // free the args 
+        // for(int j = 0; j < arg[i]; j++) {
+        //     free(commands[i][j]);
+        // }
+        // // free le pointeur vers les arguments
+        // free(commands[i]);
+    }
 
     // free reste memoire
-    for(int i = 0; i < commande; i++) {
-        free(args[i]);
-    }
-    free(args);
+    // free(commands);
     freeNoeud(term->courant);
     free(term);
-
     return EXIT_SUCCESS;
 }
 
-char *** get_command_args(char* filename) {
+char *** get_commands(char* filename) {
     FILE* fp = fopen(filename, "r");
     if(fp==NULL){
         perror("Problème lors de l'ouverture du fichier txt");
         exit(1);
     }
 
-    char line[100];
-    char* command;
-    char*** args;
-    int numArgs = 0;
-    int maxArgs = 5;
-    int numLines = 0;
-    int maxLines = 10;
+    //for every command, store every word in the command in an array
+    char*** commands;
 
-    args = malloc(sizeof(char**) * maxLines);
-    if(args==NULL){
-        perror("Problème lors de l'allocation mémoire des arguments");
-        exit(1);
-    }
+    //iterate through file line by line
+    char line[255];
 
-    // lecture du fichier ligne par ligne
-    while (fgets(line, sizeof(line), fp) != NULL) {
+    int numCommands = 0;
+    int maxCommands = 1;
 
-        args[numLines] = malloc(sizeof(char*) * maxLines);
+    char ** everyCommand = malloc(sizeof(char*) * maxCommands);
 
-        //stockage de la ligne mais mot par mot (\n or EOF)
-        command = strtok(line, " \n");
+    commands = malloc(sizeof(char**) * maxCommands);
 
-        //iteration sur la ligne mot par mot
-        while(command != NULL) {
-            // assignation mémoire de la taille du mot lu + 1 (stockage caractère fin de ligne)
-            args[numLines][numArgs] = malloc(sizeof(char) * (strlen(command) + 1));
-            strcpy(args[numLines][numArgs], command);
-            numArgs++;
-            // si plus d'arguments que prévu, redimensionnement du tableau et de la taille maximum
-            if(numArgs >= maxArgs) {
-                maxArgs *= 2;
-                args[numLines][numArgs] = realloc(args[numLines][numArgs], sizeof(char*) * maxArgs);
-            }
-            // parcourt du reste des mots de la ligne
-            command = strtok(NULL, " \n");
-        }
-        args[numLines][numArgs] = NULL;
-        numLines++;
-        if(numLines >= maxLines){
-            maxLines *= 2;
-            args[numLines] = realloc(args[numLines], sizeof(char**) * maxLines);
+    // store every command in an array
+    while(fgets(line, 100, fp) != NULL) {
+        everyCommand[numCommands] = malloc(sizeof(char) * (strlen(line) + 1));
+        strcpy(everyCommand[numCommands], line);
+        numCommands++;
+        if(numCommands == maxCommands) {
+            maxCommands *= 2;
+            everyCommand = realloc(everyCommand, sizeof(char*) * maxCommands);
+
+
         }
     }
 
-    args[numLines] = NULL; // marque la fin des arguments avec NULL pour avoir une condition d'arrêt claire
-
-    int close = fclose(fp); // fermeture du fichier
+    //close file
+   int close = fclose(fp);
     if(close!=0){
-        perror("Erreur lors de la fermeture du fichier txt");
+        perror("Erreur lors de la fermeture du ficchier");
         exit(1);
     }
+
+    //using everyCommand, call get_command_args to get the args for each command
+    for(int i = 0; i < numCommands; i++) {
+        commands[i] = get_command_args(everyCommand[i]);
+    }
+
+    commands[numCommands] = NULL; // mark the end of the commands array with a NULL pointer
+
+    return commands;
+}
+
+char ** get_command_args(char* command) {
+    //allocate memory for the command to store each word in the command
+    char ** args = malloc(sizeof(char*) * 1);
+
+    //iterate through the command, store each word in the command in the args array
+    int numArgs = 0;
+    int maxArgs = 1;
+
+    char * word = strtok(command, " \n");
+
+    while(word != NULL) {
+        args[numArgs] = malloc(sizeof(char) * (strlen(word) + 1));
+        strcpy(args[numArgs], word);
+        numArgs++;
+        if(numArgs == maxArgs) {
+            maxArgs *= 2;
+            args = realloc(args, sizeof(char*) * maxArgs);
+        }
+        word = strtok(NULL, " \n");
+    }
+
+    args[numArgs] = NULL; // mark the end of the args array with a NULL pointer
+
     return args;
 }
 
@@ -157,36 +223,3 @@ bool isTxt(char* fichier){
     if(strcmp(token, "txt")==0) return true;
     return false;
 }
-
-// int comptCharLigne(FILE* texte){
-//     if(DEBUG){
-//         printf("DEBUG : ----> sortie main\n");
-//         printf("DEBUG : ----> Entrée comptCharLigne\n");
-//     }
-//     int compteur = 0;
-//     int c = 0;
-//     while((c = fgetc(texte))!=EOF){
-//         if(c=='\n') break;
-//         ++compteur;
-//         if(DEBUG) printf("DEBUG : ----> lecture char %c, et compteur : %d \n", c,compteur);
-//     }
-//     return compteur+1;
-// }
-
-// void analyseLigne(char** result,char *ligneLue, int taille_ligne){
-//     if(DEBUG) {
-//         printf("DEBUG : ----> sortie main");
-//         printf("DEBUG : ----> entrée analyseLigne");
-//     }
-//     int i=0;
-//     int flag = 0;
-//     int arg = 0;
-//     while(ligneLue[i]!= '\n'){
-//         if(ligneLue[i]==' '){
-//             memmove(result[arg], ligneLue, i-flag);
-//             flag = i;
-//             ++arg;
-//         }
-//         ++i;
-//     }
-// }
