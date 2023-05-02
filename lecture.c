@@ -6,11 +6,12 @@
 #include <assert.h>
 
 #include "lecture.h"
+#include "debug.h"
 
 char *** get_commands(char* filename) {
     FILE* fp = fopen(filename, "r");
     if(fp==NULL){
-        perror("Problème lors de l'ouverture du fichier txt");
+        perror("Problème lors de l'ouverture du fichier txt\n");
         exit(1);
     }
 
@@ -41,7 +42,7 @@ char *** get_commands(char* filename) {
     }
 
     //close file
-   int close = fclose(fp);
+    int close = fclose(fp);
     if(close!=0){
         perror("Erreur lors de la fermeture du ficchier");
         exit(1);
@@ -84,7 +85,12 @@ char ** get_command_args(char* command) {
 }
 
 bool isTxt(char* fichier){
+    if(DEBUG) printf("fichier : %s\n",fichier);
     char *copieNom = malloc(strlen(fichier));
+    if(copieNom == NULL){
+        perror("Erreur d'allocation dans la fonction isTxt");
+        exit(1);
+    }
     strcpy(copieNom,fichier);
     strtok(copieNom,".\n");
     char *token = strtok(NULL,".\n");

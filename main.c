@@ -14,6 +14,7 @@
 //---- Main ----//
 
 int main(int argc, char* argv[]){
+    printf("Debut du programme\n");
 
     char *** commands;
     
@@ -33,10 +34,6 @@ int main(int argc, char* argv[]){
     
 
     terminal *term = creerTerminal(creerRacine());
-
-
-    
-    
 
     //get size of the commands array
     int numCommands = 0;
