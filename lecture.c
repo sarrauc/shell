@@ -5,6 +5,8 @@
 #include <ctype.h>
 #include <assert.h>
 
+#include "lecture.h"
+
 char *** get_commands(char* filename) {
     FILE* fp = fopen(filename, "r");
     if(fp==NULL){
