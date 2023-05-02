@@ -5,13 +5,13 @@
 
 //---- Fonctions Principales ----//
 
-void rm(char* chem, terminal *t);
-void cp(char* chem1, char* chem2, terminal *t);
-void mv(char* chem1, char* chem2, terminal *t);
+extern void rm(char* chem, terminal *t);
+extern void cp(char* chem1, char* chem2, terminal *t);
+extern void mv(char* chem1, char* chem2, terminal *t);
 
 //---- Fonctions auxiliaires ----//
 
-noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_exist);
-bool containsSlash(char *fils);
+extern noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_exist);
+extern bool containsSlash(char *fils);
 
 #endif

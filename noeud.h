@@ -20,25 +20,25 @@ typedef struct liste_noeud liste_noeud ;
 
 //---- Fonctions Principales ----//
 
-void touch(char* nom, noeud *pere);
-void mkdir(char* nom, noeud *pere);
+extern void touch(char* nom, noeud *pere);
+extern void mkdir(char* nom, noeud *pere);
 
 //---- Fonctions auxilaires ----//
 
-noeud* creerRacine();
-noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier);
-noeud* copyNoeud(noeud *noeud);
-liste_noeud* copyListeNoeud(liste_noeud *l);
+extern noeud* creerRacine();
+extern noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier);
+extern noeud* copyNoeud(noeud *noeud);
+extern liste_noeud* copyListeNoeud(liste_noeud *l);
 
-void ajoutFils(noeud *pere, noeud *fils);
-void supprimerFils(noeud *pere, noeud *fils);
+extern void ajoutFils(noeud *pere, noeud *fils);
+extern void supprimerFils(noeud *pere, noeud *fils);
 
-void freeNoeud(noeud *no);
-void freeListeNoeud(liste_noeud *l);
+extern void freeNoeud(noeud *no);
+extern void freeListeNoeud(liste_noeud *l);
 
-bool verifNom(char* nom);
-bool isFils(noeud *pere, char *fils);
-bool isParent(noeud *parent, noeud *fils);
+extern bool verifNom(char* nom);
+extern bool isFils(noeud *pere, char *fils);
+extern bool isParent(noeud *parent, noeud *fils);
 
 
 #endif

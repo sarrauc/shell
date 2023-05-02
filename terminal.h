@@ -12,19 +12,19 @@ typedef struct terminal terminal ;
 
 //---- Fonctions Principales ----//
 
-void ls(terminal *t);
-void cd(char* chem, terminal *t);
-void pwd(terminal *t);
-void print(terminal *t);
+extern void ls(terminal *t);
+extern void cd(char* chem, terminal *t);
+extern void pwd(terminal *t);
+extern void print(terminal *t);
 
 //---- Fonctions auxiliaires ----//
 
-terminal* creerTerminal(noeud *courant);
-void printRecu(noeud* courant, int hauteur);
-char* generateurEspace(int haut);
+extern terminal* creerTerminal(noeud *courant);
+extern void printRecu(noeud* courant, int hauteur);
+extern char* generateurEspace(int haut);
 
 
-void printRecu(noeud* courant, int hauteur);
-char* generateurEspace(int haut);
+extern void printRecu(noeud* courant, int hauteur);
+extern char* generateurEspace(int haut);
 
 #endif
