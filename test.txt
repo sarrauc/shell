@@ -5,8 +5,9 @@ mkdir Anglais
 cd
 touch edt
 cp Cours /Td
-rm /Td/ProjetC
-rm /Td/Anglais
+//rm /Td/ProjetC
+//rm /Td/Anglais
+print
 cd Td
 mkdir td1
 mkdir td2

@@ -6,10 +6,14 @@
 #include <assert.h>
 
 #include "lecture.h"
-#include "debug.h"
+//#include "DEBUG_LECTURE.h"
+
+#define DEBUG_LECTURE 0
 
 char *** get_commands(char* filename) {
+
     FILE* fp = fopen(filename, "r");
+
     if(fp==NULL){
         perror("Problème lors de l'ouverture du fichier txt\n");
         exit(1);
@@ -29,31 +33,64 @@ char *** get_commands(char* filename) {
     commands = malloc(sizeof(char**) * maxCommands);
 
     // store every command in an array
-    while(fgets(line, 100, fp) != NULL) {
-        everyCommand[numCommands] = malloc(sizeof(char) * (strlen(line) + 1));
-        strcpy(everyCommand[numCommands], line);
-        numCommands++;
-        if(numCommands == maxCommands) {
-            maxCommands *= 2;
-            everyCommand = realloc(everyCommand, sizeof(char*) * maxCommands);
+    while(fgets(line, 255, fp) != NULL) {
 
+        //if line doesnt start with //,
+        if(line[0] != '/' && line[1] != '/') {
 
+            //remove newline character (wont affect EOF)
+            if(line[strlen(line) - 1] == '\n')
+                line[strlen(line) - 1] = '\0';
+
+            if (numCommands == maxCommands) {
+                maxCommands *= 2;
+                everyCommand = realloc(everyCommand, sizeof(char *) * maxCommands);
+            }
+
+            //allocate memory for the command
+            everyCommand[numCommands] = malloc(sizeof(char) * (strlen(line) + 1));
+
+            //store line in everyCommand
+            strcpy(everyCommand[numCommands], line);
+
+            //increment numCommands
+            numCommands++;
         }
-    }
 
-    //close file
-    int close = fclose(fp);
-    if(close!=0){
-        perror("Erreur lors de la fermeture du ficchier");
-        exit(1);
-    }
+    } if(DEBUG_LECTURE) printf("\n");
+
+
+    //print number of commands
+    if (DEBUG_LECTURE) printf("Number of commands: %d\n", numCommands);
+    //max
+    if (DEBUG_LECTURE) printf("Max commands: %d\n", maxCommands);
+
+    //realloc commands to the correct size
+    commands = realloc(commands, sizeof(char**) * numCommands);
 
     //using everyCommand, call get_command_args to get the args for each command
     for(int i = 0; i < numCommands; i++) {
+        if (DEBUG_LECTURE) printf("command[%d]: %s\n", i,everyCommand[i]);
         commands[i] = get_command_args(everyCommand[i]);
+
+        //print every arg
+        int j = 0;
+        while(commands[i][j] != NULL) {
+            if (DEBUG_LECTURE) printf("commands[%d][%d]: %s\n", i, j, commands[i][j]);
+            j++;
+        } if(DEBUG_LECTURE) printf("\n");
+    } if(DEBUG_LECTURE) printf("\n");
+
+    //close
+    fclose(fp);
+
+    //free
+    for(int i = 0; i < numCommands; i++) {
+        free(everyCommand[i]);
     }
 
-    commands[numCommands] = NULL; // mark the end of the commands array with a NULL pointer
+    //end commands with a NULL pointer
+    commands[numCommands] = NULL;
 
     return commands;
 }
@@ -85,7 +122,7 @@ char ** get_command_args(char* command) {
 }
 
 bool isTxt(char* fichier){
-    if(DEBUG) printf("fichier : %s\n",fichier);
+    if(DEBUG_LECTURE) printf("fichier : %s\n",fichier);
     char *copieNom = malloc(strlen(fichier));
     if(copieNom == NULL){
         perror("Erreur d'allocation dans la fonction isTxt");

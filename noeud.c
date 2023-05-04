@@ -16,6 +16,7 @@
 void touch(char* nom, noeud *pere){
     // Vérification de la conformité du nom
     if(!verifNom(nom)){
+        perror("Nom de fichier invalide\n");
         return;
     }
 
@@ -26,15 +27,17 @@ void touch(char* nom, noeud *pere){
     ajoutFils(pere, n);
 }
 
+
 void mkdir(char* nom, noeud *pere){
     // Vérification de la conformité du nom
     if(!verifNom(nom)){
+        perror("Nom de dossier invalide\n");
         return;
     }
 
     // Création du noeud
     noeud* n = creerNoeud(nom, pere, pere->racine, true);
-    
+
     // Ajout du noeud à la liste des fils du dossier courant
     ajoutFils(pere, n);
 }
@@ -42,13 +45,16 @@ void mkdir(char* nom, noeud *pere){
 //---- Fonctions  auxiliaires ----//
 
 noeud* creerRacine(){
+    // Création du noeud
     noeud *n = malloc(sizeof(noeud));
 
+    //blindage
     if(n == NULL){
         perror("Probleme d'allocation");
         exit(1);
     }
 
+    // Initialisation du noeud
     n->est_dossier = true;
     sprintf(n->nom, "root");
     n->pere = n;
@@ -59,6 +65,7 @@ noeud* creerRacine(){
 }
 
 noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
+
     noeud *n = malloc(sizeof(noeud));
     
     if(n == NULL){
@@ -74,7 +81,7 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     return n;
 }
 
-noeud* copyNoeud(noeud *n){
+noeud* copyNoeud(noeud *n, char *nom){
     if(n==NULL){
         return NULL;
     }
@@ -90,88 +97,105 @@ noeud* copyNoeud(noeud *n){
     n_copy->pere = n->pere;
     n_copy->racine = n->racine;
     n_copy->fils = copyListeNoeud(n->fils);
-    sprintf(n_copy->nom, "%s", n->nom);
+    if(nom != NULL){
+        sprintf(n_copy->nom, "%s", nom);
+    } else {
+        sprintf(n_copy->nom, "%s", n->nom);
+    }
+    
     return n_copy;
 }
 
-liste_noeud* copyListeNoeud(liste_noeud *l){
-    if(l == NULL){
+liste_noeud* copyListeNoeud(liste_noeud *l) {
+    if (l == NULL) {
         return NULL;
     }
 
     liste_noeud *l_copy = malloc(sizeof(liste_noeud));
 
-    if(l_copy == NULL){
+    if (l_copy == NULL) {
         perror("Probleme d'allocation pour la copie d'une liste de noeud");
         exit(1);
     }
 
+    // Initialise la liste de nœuds nouvellement créée
+    l_copy->no = copyNoeud(l->no, NULL);
+    l_copy->succ = NULL;
+
     liste_noeud *aux = l_copy;
 
-    while(aux->succ != NULL){
-        aux->no = copyNoeud(l->no);
-        aux->succ = malloc(sizeof(liste_noeud));
+    while (l->succ != NULL) {
+        // Crée une nouvelle liste de nœuds pour stocker la copie du nœud
+        liste_noeud *new_node = malloc(sizeof(liste_noeud));
+        if (new_node == NULL) {
+            perror("Probleme d'allocation pour la copie d'une liste de noeud");
+            exit(1);
+        }
+
+        // Copie le nœud et le stocke dans le nouveau nœud de la liste
+        new_node->no = copyNoeud(l->no, NULL);
+        new_node->succ = NULL;
+
+        // Met à jour la liste de nœuds pour pointer vers le nouveau nœud
+        aux->succ = new_node;
         aux = aux->succ;
+
+        // Passe au nœud suivant dans la liste d'origine
         l = l->succ;
     }
-    aux->no = copyNoeud(l->no);
 
     return l_copy;
 }
 
+
+//fixme: à tester
 void ajoutFils(noeud *pere, noeud *fils){
     // Cas où le père n'a pas de fils
-
-    if(pere->fils == NULL){
+    if(pere->fils == NULL) {
         pere->fils = malloc(sizeof(liste_noeud));
         pere->fils->no = fils;
         pere->fils->succ = NULL;
     } else {
-
         // Cas où le nouveau fils doit être placé en tête
-
         if(strcmp(fils->nom,pere->fils->no->nom)<0){
             liste_noeud *tmp = pere->fils;
             pere->fils = malloc(sizeof(liste_noeud));
             pere->fils->no = fils;
             pere->fils->succ = tmp;
-            return;
-        }
-
-        // Cas où le nouveau fils doit être placé ailleurs
-        
-        liste_noeud *l = pere->fils;
-        while(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)>0 ){
-            l = l->succ;
-        }
-
-        // Vérification si le nom est déjà pris
-        if(l->succ != NULL && strcmp(fils->nom,l->succ->no->nom)==0){
-            perror("Nom du fichier déjà pris");
-            return;
-        }
-        
-        if(l->succ == NULL){
-            // Ajout en fin de liste
-            l->succ = malloc(sizeof(liste_noeud));
-            if(l->succ == NULL){
-                perror("Probleme d'allocation");
-                exit(1);
-            }
-            l->succ->no = fils;
-            l->succ->succ = NULL;
         } else {
-            // Trie les fils dans l'ordre alphabétique
-            liste_noeud *tmp = l->succ;
-            l->succ = malloc(sizeof(liste_noeud));
-            if(l->succ == NULL){
-                perror("Probleme d'allocation");
-                exit(1);
+            // Cas où le nouveau fils doit être placé ailleurs
+            liste_noeud *l = pere->fils;
+            while (l->succ != NULL && strcmp(fils->nom, l->succ->no->nom) > 0) {
+                l = l->succ;
             }
-            l->succ->no = fils;
-            l->succ->succ = tmp;
+
+            // Vérification si le nom est déjà pris
+            if (l->succ != NULL && strcmp(fils->nom, l->succ->no->nom) == 0) {
+                perror("Nom du fichier déjà pris");
+            } else {
+
+                if (l->succ == NULL) {
+                    // Ajout en fin de liste
+                    l->succ = malloc(sizeof(liste_noeud));
+                    if (l->succ == NULL) {
+                        perror("Probleme d'allocation");
+                        exit(1);
+                    }
+                    l->succ->no = fils;
+                    l->succ->succ = NULL;
+                } else {
+                    // Trie les fils dans l'ordre alphabétique
+                    liste_noeud *tmp = l->succ;
+                    l->succ = malloc(sizeof(liste_noeud));
+                    if (l->succ == NULL) {
+                        perror("Probleme d'allocation");
+                        exit(1);
+                    }
+                    l->succ->no = fils;
+                    l->succ->succ = tmp;
+                }
+            }
         }
-        
     }
 }
 
