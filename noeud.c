@@ -10,6 +10,8 @@
 
 #include "terminal.h"
 
+#define DEBUG_NOEUD 1
+
 
 //---- Fonctions principales ----//
 
@@ -81,71 +83,108 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
     return n;
 }
 
-noeud* copyNoeud(noeud *n, char *nom){
-    if(n==NULL){
-        return NULL;
+//make a function to copy a knot (and its sons) and return the copy
+noeud * copyNoeud(noeud *n, char *nouveau_nom) {
+    // Create a new node with the same attributes as the original node
+    noeud *new_node = (noeud*)malloc(sizeof(noeud));
+    new_node->est_dossier = n->est_dossier;
+    strcpy(new_node->nom, nouveau_nom);
+    new_node->pere = NULL; // Will be set later by the parent node
+    new_node->racine = n->racine; // Assumes that the root node is not being copied
+    new_node->fils = NULL;
+
+    // Copy the children of the original node recursively
+    liste_noeud *curr_child = n->fils;
+
+    while (curr_child != NULL) {
+        noeud *new_child = copyNoeud(curr_child->no, curr_child->no->nom);
+        ajoutFils(new_node, new_child);
+        curr_child = curr_child->succ;
     }
 
-    noeud *n_copy = malloc(sizeof(noeud));
-    
-    if(n_copy == NULL){
-        perror("Probleme d'allocation pour la copie d'un noeud");
-        exit(1);
-    }
-    
-    n_copy->est_dossier = n->est_dossier;
-    n_copy->pere = n->pere;
-    n_copy->racine = n->racine;
-    n_copy->fils = copyListeNoeud(n->fils);
-    if(nom != NULL){
-        sprintf(n_copy->nom, "%s", nom);
-    } else {
-        sprintf(n_copy->nom, "%s", n->nom);
-    }
-    
-    return n_copy;
+    return new_node;
 }
 
-liste_noeud* copyListeNoeud(liste_noeud *l) {
-    if (l == NULL) {
-        return NULL;
-    }
-
-    liste_noeud *l_copy = malloc(sizeof(liste_noeud));
-
-    if (l_copy == NULL) {
-        perror("Probleme d'allocation pour la copie d'une liste de noeud");
-        exit(1);
-    }
-
-    // Initialise la liste de nœuds nouvellement créée
-    l_copy->no = copyNoeud(l->no, NULL);
-    l_copy->succ = NULL;
-
-    liste_noeud *aux = l_copy;
-
-    while (l->succ != NULL) {
-        // Crée une nouvelle liste de nœuds pour stocker la copie du nœud
-        liste_noeud *new_node = malloc(sizeof(liste_noeud));
-        if (new_node == NULL) {
-            perror("Probleme d'allocation pour la copie d'une liste de noeud");
-            exit(1);
-        }
-
-        // Copie le nœud et le stocke dans le nouveau nœud de la liste
-        new_node->no = copyNoeud(l->no, NULL);
-        new_node->succ = NULL;
-
-        // Met à jour la liste de nœuds pour pointer vers le nouveau nœud
-        aux->succ = new_node;
-        aux = aux->succ;
-
-        // Passe au nœud suivant dans la liste d'origine
-        l = l->succ;
-    }
-
-    return l_copy;
-}
+//
+//noeud* copyNoeud(noeud *n, char *nom){
+//    if(DEBUG_NOEUD) printf("dans copyNoeud\n");
+//
+//    if(n==NULL){
+//        return NULL;
+//    }
+//
+//    noeud *n_copy = malloc(sizeof(noeud));
+//
+//    if(n_copy == NULL){
+//        perror("Probleme d'allocation pour la copie d'un noeud");
+//        exit(1);
+//    }
+//
+//    n_copy->est_dossier = n->est_dossier;
+//    n_copy->pere = n->pere;
+//    n_copy->racine = n->racine;
+//    //print son
+//
+//    if(DEBUG_NOEUD) printf("avant copyListeNoeud\n");
+//    n_copy->fils = copyListeNoeud(n->fils);
+//    if(DEBUG_NOEUD) printf("apres copyListeNoeud\n");
+//    if(nom != NULL){
+//        sprintf(n_copy->nom, "%s", nom);
+//    } else {
+//        sprintf(n_copy->nom, "%s", n->nom);
+//    }
+//
+//    if(DEBUG_NOEUD) printf("n->nom: %s\n", n->nom);
+//    if(DEBUG_NOEUD) printf("n_copy->nom: %s\n", n_copy->nom);
+//    if(DEBUG_NOEUD) printf("n->fils: %s\n", n->fils->no->nom);
+//
+//    return n_copy;
+//}
+//
+//liste_noeud* copyListeNoeud(liste_noeud *l) {
+//    if (l == NULL) {
+//        return NULL;
+//    }
+//
+//    liste_noeud *l_copy = malloc(sizeof(liste_noeud));
+//
+//    if (l_copy == NULL) {
+//        perror("Probleme d'allocation pour la copie d'une liste de noeud");
+//        exit(1);
+//    }
+//
+//
+//
+//    // Initialise la liste de nœuds nouvellement créée
+//    l_copy->no = copyNoeud(l->no, NULL);
+//    l_copy->succ = NULL;
+//
+//    if(DEBUG_NOEUD) printf("l->no->nom: %s\n", l->no->nom);
+//
+//    liste_noeud *aux = l_copy;
+//
+//    while (l->succ != NULL) {
+//        // Crée une nouvelle liste de nœuds pour stocker la copie du nœud
+//        liste_noeud *new_node = malloc(sizeof(liste_noeud));
+//        if (new_node == NULL) {
+//            perror("Probleme d'allocation pour la copie d'une liste de noeud");
+//            exit(1);
+//        }
+//
+//        // Copie le nœud et le stocke dans le nouveau nœud de la liste
+//        new_node->no = copyNoeud(l->no, NULL);
+//        new_node->succ = NULL;
+//
+//        // Met à jour la liste de nœuds pour pointer vers le nouveau nœud
+//        aux->succ = new_node;
+//        aux = aux->succ;
+//
+//        // Passe au nœud suivant dans la liste d'origine
+//        l = l->succ;
+//    }
+//
+//    return l_copy;
+//}
 
 
 //fixme: à tester
@@ -200,7 +239,7 @@ void ajoutFils(noeud *pere, noeud *fils){
 }
 
 void supprimerFils(noeud *pere, noeud *fils){
-    if(DEBUG) printf("DEBUG : ----> Appel supprimer fils : suppression du fils %s du père %s\n", fils->nom, pere->nom);
+    if(DEBUG_NOEUD) printf("DEBUG : ----> Appel supprimer fils : suppression du fils %s du père %s\n", fils->nom, pere->nom);
     liste_noeud *l = pere->fils;
 
     if(l->no == fils){
@@ -220,6 +259,8 @@ void supprimerFils(noeud *pere, noeud *fils){
 }
 
 void freeNoeud(noeud *no){
+    if(DEBUG_NOEUD) printf("DEBUG : ----> Appel free noeud : suppression du noeud %s\n", no->nom);
+    if(no == NULL) return;
     if(no->fils != NULL){
         freeListeNoeud(no->fils);
     }
@@ -227,10 +268,12 @@ void freeNoeud(noeud *no){
 }
 
 void freeListeNoeud(liste_noeud *l){
+    if(DEBUG_NOEUD) printf("DEBUG : ----> Appel free liste noeud : suppression de la liste de noeud %s\n",l->no->nom);
+    if(l == NULL) return;
     if(l->succ != NULL){
         freeListeNoeud(l->succ);
     }
-    freeNoeud(l->no);
+    if(l->no != NULL) freeNoeud(l->no);
     free(l);
 }
 
@@ -281,3 +324,23 @@ bool isParent(noeud *parent, noeud *fils){
     }
     return false;
 }
+
+noeud* chercherFils(noeud *pere, char *fils) {
+    // Iterate through the children of the parent node
+    liste_noeud *curr_child_node = pere->fils;
+
+    while (curr_child_node != NULL) {
+        // If the name of the child node matches the given name, return the child node
+        if (strcmp(curr_child_node->no->nom, fils) == 0) {
+            if(DEBUG_NOEUD) printf("DEBUG : ----> Appel chercher fils : le fils %s a ete trouve\n", fils);
+            return curr_child_node->no;
+        }
+        curr_child_node = curr_child_node->succ;
+    }
+
+    if(DEBUG_NOEUD) printf("DEBUG : ----> Appel chercher fils : le fils %s n'a pas ete trouve\n", fils);
+
+    // If no matching child node is found, return NULL
+    return NULL;
+}
+

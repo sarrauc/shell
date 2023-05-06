@@ -39,6 +39,7 @@ extern void freeListeNoeud(liste_noeud *l);
 extern bool verifNom(char* nom);
 extern bool isFils(noeud *pere, char *fils);
 extern bool isParent(noeud *parent, noeud *fils);
+extern noeud* chercherFils(noeud *pere, char *nom);
 
 
 #endif

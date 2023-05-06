@@ -11,10 +11,9 @@
 #include "debug.h"
 #include "lecture.h"
 
-#define DEBUG_MAIN 1
+#define DEBUG_MAIN 0
 
 //---- Main ----//
-
 int main(int argc, char* argv[]){
     printf("Debut du programme\n\n");
 
@@ -45,15 +44,13 @@ int main(int argc, char* argv[]){
             fprintf(stderr, "Un seul argument est attendu, il y en a %d\n", argc - 1);
             exit(1);
     }
-
-
     terminal *term = creerTerminal(creerRacine());
 
     //get size of the commands array
     int numCommands = 0;
 
     while(commands[numCommands] != NULL) {
-//        if(DEBUG_MAIN) printf("Commande %d: %s\n", numCommands + 1, commands[numCommands][0]);
+        if(DEBUG_MAIN) printf("Commande %d: %s\n", numCommands + 1, commands[numCommands][0]);
         numCommands++;
     }
 
@@ -74,9 +71,20 @@ int main(int argc, char* argv[]){
         //print each command with its arguments
         if(DEBUG_MAIN) printf("Commande %d: ", i);
 
-//        for(int j = 0; j < arg[i]; j++) {
-//            if(DEBUG_MAIN) printf("%s ", commands[i][j]);
-//        } if(DEBUG_MAIN) printf("\n");
+        for(int j = 0; j < arg[i]; j++) {
+            if(DEBUG_MAIN) printf("%s ", commands[i][j]);
+        } if(DEBUG_MAIN) printf("\n");
+
+
+        //print args if any
+        if(DEBUG_MAIN) {
+            if(arg[i] > 1) {
+                printf("Args: ");
+                for (int j = 1; j < arg[i]; j++) {
+                    printf("%s ", commands[i][j]);
+                } printf("\n");
+            }printf("\n");
+        }
 
 
         //if command matches print command, else print command not found
@@ -120,41 +128,28 @@ int main(int argc, char* argv[]){
             if (DEBUG_MAIN) printf("cp\n");
 
             assert(arg[i]==3);
-            if(DEBUG_MAIN) printf("avant cp\n");
             cp(commands[i][1],commands[i][2], term);
-            if(DEBUG_MAIN) printf("apres cp\n");
         }else if(strcmp(commands[i][0], "mv") == 0) {
             if (DEBUG_MAIN) printf("mv\n");
             assert(arg[i]==3);
             mv(commands[i][1],commands[i][2], term);
         } else {
             printf("Command '%s' not found\n", commands[i][0]);
+        }printf("\n");
+    }
+
+
+    //free commands
+    for(int i = 0; i < numCommands; i++) {
+        for(int j = 0; j < arg[i]; j++) {
+            free(commands[i][j]);
         }
-
-        //print args if any
-//        if(DEBUG_MAIN) {
-//
-//            if(arg[i] > 1) {
-//                printf("Args: ");
-//                for (int j = 1; j < arg[i]; j++) {
-//                    printf("%s ", commands[i][j]);
-//                } printf("\n");
-//            }printf("\n");
-//        }
-
-         // free the args
-         for(int j = 0; j < arg[i]; j++) {
-             free(commands[i][j]);
-         }
-         // free le pointeur vers les arguments
-         free(commands[i]);
+        free(commands[i]);
     }
 
     // free reste memoire
-     free(commands);
+    free(commands);
     freeNoeud(term->courant);
     free(term);
     return EXIT_SUCCESS;
 }
-
-

@@ -1,17 +1,17 @@
-mkdir Cours
-cd Cours
-mkdir ProjetC
-mkdir Anglais
-cd
-touch edt
-cp Cours /Td
-//rm /Td/ProjetC
-//rm /Td/Anglais
 print
-cd Td
-mkdir td1
-mkdir td2
-cp /Cours/ProjetC CopieProjet
+mkdir Cours
+mkdir Dossier2
+print
+touch edt
+print
+cd Cours
+mkdir bonsoir
+touch test
+print
 cd
-mv Td /Cours/Td
+cp Cours MesCours
+print
+rm Dossier2
+print
+mv edt MesCours
 print
