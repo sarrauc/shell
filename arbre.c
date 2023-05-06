@@ -6,10 +6,9 @@
 
 #include "arbre.h"
 #include "noeud.h"
-//#include "DEBUG_ARBRE.h"
 #include "terminal.h"
 
-#define DEBUG_ARBRE 1
+#define DEBUG_ARBRE 0
 
 //---- Fonctions principales ----//
 
@@ -33,7 +32,7 @@ void cp(char* source, char* dest, terminal *t){
 
     char *nouveauNom;
 
-    //if dest commence pas par un slash, newNom = dest
+    //if dest ne commence pas par un slash, newNom = dest
     if(dest[strlen(dest)-1] == '/'){
         perror("Erreur : le chemin de destination ne doit pas finir par un '/'");
         exit(1);
@@ -51,7 +50,6 @@ void cp(char* source, char* dest, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de dest : %s\n\n",dest);
     noeud *copy = copyNoeud(SrcCopy,nouveauNom);
 
-    //pere
     if(DEBUG_ARBRE) printf("\n\nDEBUG_ARBRE : ----> valeur de PereDestCopy->nom : %s\n\n",PereDestCopy->nom);
 
     ajoutFils(PereDestCopy, copy);
@@ -66,7 +64,7 @@ void mv(char* chem1, char* chem2, terminal *t){
     noeud *PereDestMv = chercherNoeud(t, chem2, false, false, true);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy : %s\n",PereDestMv->nom);
 
-    supprimerFils(SrcMv->pere, SrcMv);
+    supprimerFils(SrcMv->pere, SrcMv, false);
     ajoutFils(PereDestMv, SrcMv);
 }
 
@@ -219,7 +217,7 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
             perror("Impossible de supprimer ce dossier car il contient le dossier courant");
             exit(1);
         }
-        supprimerFils(t_aux->courant->pere, t_aux->courant);
+        supprimerFils(t_aux->courant->pere, t_aux->courant, true);
         free(t_aux);
 
         return NULL;

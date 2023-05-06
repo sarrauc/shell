@@ -59,7 +59,6 @@ void cd(char* chem, terminal *t){
             aux = aux->succ;
         }
         if(strcmp(aux->no->nom,chem)==0 ){
-            if(DEBUG) printf("DEBUG : ----> Marqueur\n");
             if(aux->no->est_dossier){
                 t->courant = aux->no;   
             } else {

@@ -1,6 +1,8 @@
 #ifndef NOEUD_H
 #define NOEUD_H
 
+#include <stdbool.h>
+
 //---- Structures de données ----//
 
 struct noeud {
@@ -31,7 +33,7 @@ extern noeud* copyNoeud(noeud *noeud, char *nom);
 extern liste_noeud* copyListeNoeud(liste_noeud *l);
 
 extern void ajoutFils(noeud *pere, noeud *fils);
-extern void supprimerFils(noeud *pere, noeud *fils);
+extern void supprimerFils(noeud *pere, noeud *fils, bool free_fils);
 
 extern void freeNoeud(noeud *no);
 extern void freeListeNoeud(liste_noeud *l);
