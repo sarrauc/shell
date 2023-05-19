@@ -50,7 +50,7 @@ int main(int argc, char* argv[]){
     int numCommands = 0;
 
     while(commands[numCommands] != NULL) {
-        if(DEBUG_MAIN) printf("Commande %d: %s\n", numCommands + 1, commands[numCommands][0]);
+        if(DEBUG_MAIN) printf("Commande %d: %s\n", numCommands, commands[numCommands][0]);
         numCommands++;
     }
 
@@ -93,8 +93,11 @@ int main(int argc, char* argv[]){
             assert(arg[i]==1);
             ls(term);
         } else if(strcmp(commands[i][0], "pwd") == 0) {
+            printf("before debug");
             if (DEBUG_MAIN) printf("pwd\n");
+            printf("before assert");
             assert(arg[i]==1);
+            printf("just before pwd");
             pwd(term);
         } else if(strcmp(commands[i][0], "print") == 0) {
             if (DEBUG_MAIN) printf("print\n");
@@ -134,7 +137,7 @@ int main(int argc, char* argv[]){
             assert(arg[i]==3);
             mv(commands[i][1],commands[i][2], term);
         } else {
-            printf("Command '%s' not found\n", commands[i][0]);
+            printf("Command '%s' in line %d not found\n", commands[i][0], i);
         }printf("\n");
     }
 
