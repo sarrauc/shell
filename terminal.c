@@ -77,11 +77,10 @@ void cd(char* chem, terminal *t){
 }
 
 void pwd(terminal *t){
-    
+
     noeud *aux = t->courant;
     char *chemin = "";
-
-    if(DEBUG_TERMINAL) printf("DEBUG : ----> Après initialisation\n");
+    char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
 
     do{
         char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
@@ -89,13 +88,14 @@ void pwd(terminal *t){
         strcat(tmp, aux->nom);
         strcat(tmp, chemin);
         chemin = tmp;
-        free(tmp);
         aux = aux->pere;
     } while(aux->pere != aux);
     
     printf("chemin : %s\n", chemin);
-   
+
+    free(tmp);
 }
+
 
 void print(terminal *t){
     if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel à print\n");
