@@ -93,11 +93,8 @@ int main(int argc, char* argv[]){
             assert(arg[i]==1);
             ls(term);
         } else if(strcmp(commands[i][0], "pwd") == 0) {
-            printf("before debug");
             if (DEBUG_MAIN) printf("pwd\n");
-            printf("before assert");
             assert(arg[i]==1);
-            printf("just before pwd");
             pwd(term);
         } else if(strcmp(commands[i][0], "print") == 0) {
             if (DEBUG_MAIN) printf("print\n");

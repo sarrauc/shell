@@ -76,26 +76,23 @@ void cd(char* chem, terminal *t){
 }
 
 void pwd(terminal *t){
-    printf("entée dans print");
 
     noeud *aux = t->courant;
     char *chemin = "";
+    char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
 
     do{
         char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
         strcpy(tmp, "/");
-        printf("tmp après / :%s", tmp);
         strcat(tmp, aux->nom);
-        printf("tmp nom aux :%s", tmp);
         strcat(tmp, chemin);
-        printf("tmp chemin :%s", tmp);
         chemin = tmp;
-        printf("chemin  :%s", chemin);
-        free(tmp);
         aux = aux->pere;
     } while(aux->pere != aux);
     
     printf("chemin : %s\n", chemin);
+
+    free(tmp);
 }
 
 void print(terminal *t){
