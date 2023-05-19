@@ -10,7 +10,7 @@
 #include "arbre.h"
 #include "lecture.h"
 
-#define DEBUG_MAIN 1
+#define DEBUG_MAIN 0
 
 //---- Main ----//
 int main(int argc, char* argv[]){
