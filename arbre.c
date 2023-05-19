@@ -15,7 +15,13 @@
 void rm(char* chem, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Appel rm\n");
     noeud* aSupp = chercherNoeud(t,chem, false, true, false);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> avant suppfils\n");
+
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de aSupp->nom : %s\n",aSupp->nom);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de aSupp->pere : %p\n",aSupp->pere);
+
     supprimerFils(aSupp->pere, aSupp, true);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> apres suppfils\n");
 }
 
 void cp(char* source, char* dest, terminal *t){
@@ -40,7 +46,7 @@ void cp(char* source, char* dest, terminal *t){
     if(dest[strlen(dest)-1] == '/'){
         perror("Erreur : le chemin de destination ne doit pas finir par un '/'");
         exit(1);
-    } else if(dest[0] != '/') {
+    } else if(dest[0] != '/' && !containsSlash(dest)) {
          nouveauNom = dest;
     } else {
          nouveauNom = strrchr(dest, '/');
@@ -54,7 +60,7 @@ void cp(char* source, char* dest, terminal *t){
     noeud *copy = copyNoeud(SrcCopy,nouveauNom);
 
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy->nom : %s\n",PereDestCopy->nom);
-
+    copy->pere = PereDestCopy;
     ajoutFils(PereDestCopy, copy);
 }
 
@@ -169,7 +175,7 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
                 if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Remontée vers le père\n");
                 t_aux->courant = t_aux->courant->pere;
             } else {
-                if(dont_exist && !containsSlash(fils)){
+                if(dont_exist && !containsSlash(chem2+strlen(fils))){
                     //Si on cherche un noeud qui n'existe pas, on retourne son père pour pouvoir ensuite le créer
                     return t_aux->courant;
                 } else {
@@ -184,6 +190,7 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
         if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de chem2 : %s\n",chem2);
         if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de fils : %s\n",fils);
         memmove(chem2, chem2 + strlen(fils), strlen(chem2) - strlen(fils) + 1);
+        
         free(fils);
     }
     // La terminaison dépend en fonction du boolean passé en paramètre
@@ -196,7 +203,6 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
             exit(1);
         }
     }
-
     free(t_aux);
     return trouve;
 }
