@@ -11,89 +11,54 @@
 #define DEBUG_LECTURE 0
 
 char *** get_commands(char* filename) {
-
     FILE* fp = fopen(filename, "r");
-
-    if(fp==NULL){
+    if(fp == NULL) {
         perror("Problème lors de l'ouverture du fichier txt\n");
         exit(1);
     }
 
-    //for every command, store every word in the command in an array
     char*** commands;
-
-    //iterate through file line by line
     char line[255];
-
     int numCommands = 0;
     int maxCommands = 1;
-
-    char ** everyCommand = malloc(sizeof(char*) * maxCommands);
-
+    char** everyCommand = malloc(sizeof(char*) * maxCommands);
     commands = malloc(sizeof(char**) * maxCommands);
 
-    // store every command in an array
     while(fgets(line, 255, fp) != NULL) {
-
-        //if line doesnt start with //,
         if(line[0] != '/' && line[1] != '/') {
-
-            //remove newline character (wont affect EOF)
-            if(line[strlen(line) - 1] == '\n')
-                line[strlen(line) - 1] = '\0';
-
-            if (numCommands == maxCommands) {
-                maxCommands *= 2;
-                everyCommand = realloc(everyCommand, sizeof(char *) * maxCommands);
+            if(line[0] != '\n') { // Ignore les lignes vides
+                if (numCommands == maxCommands) {
+                    maxCommands *= 2;
+                    everyCommand = realloc(everyCommand, sizeof(char*) * maxCommands);
+                    commands = realloc(commands, sizeof(char**) * maxCommands);
+                }
+                everyCommand[numCommands] = malloc(sizeof(char) * (strlen(line) + 1));
+                strcpy(everyCommand[numCommands], line);
+                commands[numCommands] = get_command_args(everyCommand[numCommands]);
+                numCommands++;
             }
-
-            //allocate memory for the command
-            everyCommand[numCommands] = malloc(sizeof(char) * (strlen(line) + 1));
-
-            //store line in everyCommand
-            strcpy(everyCommand[numCommands], line);
-
-            //increment numCommands
-            numCommands++;
         }
+    }
 
-    } if(DEBUG_LECTURE) printf("\n");
-
-
-    //print number of commands
-    if (DEBUG_LECTURE) printf("Number of commands: %d\n", numCommands);
-    //max
-    if (DEBUG_LECTURE) printf("Max commands: %d\n", maxCommands);
-
-    //realloc commands to the correct size
-    commands = realloc(commands, sizeof(char**) * numCommands);
-
-    //using everyCommand, call get_command_args to get the args for each command
-    for(int i = 0; i < numCommands; i++) {
-        if (DEBUG_LECTURE) printf("command[%d]: %s\n", i,everyCommand[i]);
-        commands[i] = get_command_args(everyCommand[i]);
-
-        //print every arg
-        int j = 0;
-        while(commands[i][j] != NULL) {
-            if (DEBUG_LECTURE) printf("commands[%d][%d]: %s\n", i, j, commands[i][j]);
-            j++;
-        } if(DEBUG_LECTURE) printf("\n");
-    } if(DEBUG_LECTURE) printf("\n");
-
-    //close
     fclose(fp);
 
-    //free
+    for(int i = 0; i < numCommands; i++) {
+        int j = 0;
+        while(commands[i][j] != NULL) {
+            j++;
+        }
+    }
+
     for(int i = 0; i < numCommands; i++) {
         free(everyCommand[i]);
     }
 
-    //end commands with a NULL pointer
     commands[numCommands] = NULL;
 
     return commands;
 }
+
+
 
 char ** get_command_args(char* command) {
     //allocate memory for the command to store each word in the command

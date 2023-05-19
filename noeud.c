@@ -10,7 +10,7 @@
 
 #include "terminal.h"
 
-#define DEBUG_NOEUD 1
+#define DEBUG_NOEUD 0
 
 
 //---- Fonctions principales ----//
