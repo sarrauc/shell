@@ -11,7 +11,7 @@
 #include "debug.h"
 #include "lecture.h"
 
-#define DEBUG_MAIN 0
+#define DEBUG_MAIN 1
 
 //---- Main ----//
 int main(int argc, char* argv[]){
@@ -126,6 +126,7 @@ int main(int argc, char* argv[]){
             if (DEBUG_MAIN) printf("touch\n");
             assert(arg[i]==2);
             touch(commands[i][1], term->courant);
+
         }  else if(strcmp(commands[i][0], "rm") == 0) {
             if (DEBUG_MAIN) printf("rm\n");
             assert(arg[i]==2);

@@ -93,11 +93,11 @@ noeud * copyNoeud(noeud *n, char *nouveau_nom) {
     new_noeud->est_dossier = n->est_dossier;
     strcpy(new_noeud->nom, nouveau_nom);
 
-    new_noeud->pere = NULL; // Will be set later by the parent node
-    new_noeud->racine = n->racine; // Assumes that the root node is not being copied
+    new_noeud->pere = n->pere;
+    new_noeud->racine = n->racine; 
     new_noeud->fils = NULL;
 
-    // Copy the children of the original node recursively
+    
     liste_noeud *fils_courant = n->fils;
 
     while (fils_courant != NULL) {
@@ -239,6 +239,7 @@ bool isFils(noeud *pere, char *fils){
 }
 
 bool isParent(noeud *parent, noeud *fils){
+
     noeud *aux = fils;
     while(aux != fils->racine){
         if(aux == parent){
