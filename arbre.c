@@ -14,21 +14,25 @@
 
 void rm(char* chem, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Appel rm\n");
-    chercherNoeud(t,chem, false, true, false);
+    noeud* aSupp = chercherNoeud(t,chem, false, true, false);
+    supprimerFils(aSupp->pere, aSupp, true);
 }
 
 void cp(char* source, char* dest, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Appel cp\n");
 
-    //if source commence pas par un slash, newNom = source
+
     noeud *SrcCopy = chercherNoeud(t, source, false, false, false);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de SrcCopy : %s\n",SrcCopy->nom);
 
-
-
-    //if dest commence pas par un slash, newNom = dest
+    
     noeud *PereDestCopy = chercherNoeud(t, dest, false, false, true);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy : %s\n",PereDestCopy->nom);
+
+    if(isParent(SrcCopy, PereDestCopy)){
+        perror("Erreur : le chemin de destination ne doit pas être un sous-dossier du chemin source");
+        exit(1);
+    }
 
     char *nouveauNom;
 
@@ -45,12 +49,11 @@ void cp(char* source, char* dest, terminal *t){
 
     }
 
-    if(DEBUG_ARBRE) printf("\nDEBUG_ARBRE : ----> valeur de nouveauNom : %s\n",nouveauNom);
-    //print dest
-    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de dest : %s\n\n",dest);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de nouveauNom : %s\n",nouveauNom);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de dest : %s\n",dest);
     noeud *copy = copyNoeud(SrcCopy,nouveauNom);
 
-    if(DEBUG_ARBRE) printf("\n\nDEBUG_ARBRE : ----> valeur de PereDestCopy->nom : %s\n\n",PereDestCopy->nom);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy->nom : %s\n",PereDestCopy->nom);
 
     ajoutFils(PereDestCopy, copy);
 }
@@ -86,6 +89,8 @@ void mv(char* chem1, char* chem2, terminal *t){
 noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_exist){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Appel chercherNoeud\n");
 
+
+
     if(is_cd + is_rm + dont_exist > 1){
         perror("Erreur : plusieurs booléens sont à true");
         exit(1);
@@ -93,52 +98,20 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
 
     char *chem2 = malloc(sizeof(char) * (strlen(chem) + 1));
     if (chem2 == NULL) {
-        perror("Probleme d'allocation");
+        perror("Probleme d'allocation de chem2 dans chercherNoeud");
         exit(1);
     }
-
     strcpy(chem2, chem);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de chem2 après copie : %s\n",chem2);
 
-    terminal *t_aux = NULL;
-
     //Formatage de tous les chemins possibles pour qu'ils soient traités de la meme maniere par la fonction :
-
-    if(chem[0] == '/'){
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin absolu\n");
-        t_aux = creerTerminal(t->courant->racine);
-    }
-    if(chem[0] == '.' && chem[1] == '/'){
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin relatif commençant par ./\n");
-        t_aux = creerTerminal(t->courant);
-        if (strlen(chem2) > 0) {
-            memmove(chem2, chem2 + 1, strlen(chem2));
-        }
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur du chemin après avoir retiré le . : %s\n",chem2);
-    }
-    if(t_aux == NULL){
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin relatif sans préfixe\n");
-
-        char *chem2_aux = malloc(sizeof(char) * (strlen(chem2) + 2));
-
-        if (chem2_aux == NULL) {
-            perror("Probleme d'allocation");
-            exit(1);
-        }
-
-        chem2_aux[0] = '/';
-        strcpy(chem2_aux + 1, chem2);
-        strcpy(chem2, chem2_aux);
-
-        free(chem2_aux);
+    terminal *t_aux = formatageCheminEtTerminal(chem2, t);
 
 
-        if(DEBUG_ARBRE) printf("apres concatenation : %s\n",chem2);
-
-        t_aux = creerTerminal(t->courant);
-    }
 
     while(chem2[0] == '/'){
+
+        // RECUPERATION DU NOM DU DOSSIER DANS LEQUEL ON VEUT ALLER
 
         if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Entrée dans la boucle while\n");
 
@@ -161,7 +134,9 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
         }
         fils[i] = '\0';
     
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Nom du fils en chemin absolu trouvé : %s\n", fils);
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Nom du fils trouvé : %s\n", fils);
+
+        // CAS 1 : LE NOM TROUVE EST UN FILS DIRECT DU DOSSIER COURANT
 
         if(isFils(t_aux->courant, fils)) {
             //Si le fils est le fils du dossier courant, on se déplace dans ce dossier
@@ -180,10 +155,13 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
             }
             if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Sortie du déplacement\n");
 
+            //Vérification que nous n'allons pas supprimer le dossier courant
             if(is_rm && t_aux->courant == t->courant){
                 perror("Impossible de supprimer le fils courant");
                 exit(1);
             }
+
+        // CAS 2 : LE NOM TROUVE EST ..
 
         } else {
             if(strcmp(fils, "..") == 0){
@@ -217,15 +195,66 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
             perror("Impossible de supprimer ce dossier car il contient le dossier courant");
             exit(1);
         }
-        supprimerFils(t_aux->courant->pere, t_aux->courant, true);
-        free(t_aux);
-
-        return NULL;
     }
 
     free(t_aux);
     return trouve;
 }
+
+
+
+/**
+ * @brief Formatage de tous les chemins possibles et initialisation du terminal auxiliaire
+ * @param chem2 : chemin à formater
+ * @param t : terminal courant
+ * @return terminal auxiliaire dont le noeud courant est initialisé en fonction du chemin
+*/
+terminal* formatageCheminEtTerminal(char *chem2, terminal *t){
+    
+    terminal *t_aux = NULL;
+    
+    //Chemins absolus commençants par un /
+    if(chem2[0] == '/'){
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin absolu\n");
+        t_aux = creerTerminal(t->courant->racine);
+    }
+
+    //Chemins relatifs commençants par un ./
+    if(chem2[0] == '.' && chem2[1] == '/'){
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin relatif commençant par ./\n");
+        t_aux = creerTerminal(t->courant);
+        if (strlen(chem2) > 0) {
+            memmove(chem2, chem2 + 1, strlen(chem2));
+        }
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur du chemin après avoir retiré le . : %s\n",chem2);
+    }
+
+    //Chemins sans préfixes
+    if(t_aux == NULL){
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Recherche d'un noeud avec son chemin relatif sans préfixe\n");
+
+        char *chem2_aux = malloc(sizeof(char) * (strlen(chem2) + 2));
+
+        if (chem2_aux == NULL) {
+            perror("Probleme d'allocation");
+            exit(1);
+        }
+
+        chem2_aux[0] = '/';
+        strcpy(chem2_aux + 1, chem2);
+        strcpy(chem2, chem2_aux);
+
+        free(chem2_aux);
+
+
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> apres concatenation : %s\n",chem2);
+
+        t_aux = creerTerminal(t->courant);
+    }
+    return t_aux;
+}
+
+
 
 bool containsSlash(char *fils){
     for(size_t i = 0; fils[i] != '\0'; i++){

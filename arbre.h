@@ -12,6 +12,7 @@ extern void mv(char* chem1, char* chem2, terminal *t);
 //---- Fonctions auxiliaires ----//
 
 extern noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_exist);
+extern terminal* formatageCheminEtTerminal(char *chem2, terminal *t);
 extern bool containsSlash(char *fils);
 
 #endif

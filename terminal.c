@@ -6,19 +6,20 @@
 
 #include "terminal.h"
 #include "noeud.h"
-#include "debug.h"
 #include "arbre.h"
+
+#define DEBUG_TERMINAL 1
 
 //---- Fonctions principales ----//
 
 void ls(terminal *t){
-    if(DEBUG) printf("DEBUG : ----> Appel ls\n");
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel ls\n");
     liste_noeud *aux = t->courant->fils;
 
     if(aux == NULL){
         printf("Le dossier est vide\n");
     } else {
-        // printf("ls(%s) : \n", t->courant->nom);
+        printf("ls(%s) : \n", t->courant->nom);
         while(aux->succ != NULL){
             printf("%s\n", aux->no->nom);
             aux = aux->succ;
@@ -31,26 +32,26 @@ void ls(terminal *t){
 }
 
 void cd(char* chem, terminal *t){
-    if(DEBUG) printf("DEBUG : ----> Appel cd\n");
-    if(DEBUG) printf("DEBUG : ----> Chemin : %s\n",chem);
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel cd\n");
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Chemin : %s\n",chem);
     // Cas où le chemin est vide : revenir à la racine
 
     if(strcmp(chem, "") == 0){
-        if(DEBUG) printf("DEBUG : ----> Cas où le chemin est vide\n");
+        if(DEBUG_TERMINAL) printf("DEBUG : ----> Cas où le chemin est vide\n");
         t->courant = t->courant->racine;
         return;
     }
     // Cas où le chemin est ".." : remonter d'un dossier
 
     if(strcmp(chem, "..") == 0){
-        if(DEBUG) printf("DEBUG : ----> Cas où le chemin est ..\n");
+        if(DEBUG_TERMINAL) printf("DEBUG : ----> Cas où le chemin est ..\n");
         t->courant = t->courant->pere;
         return;
     }
 
     // Cas où le dossier est un fils direct du dossier courant
     if(isFils(t->courant, chem)){
-        if(DEBUG) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
+        if(DEBUG_TERMINAL) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
         liste_noeud *aux = t->courant->fils;
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
             //if(strcmp(aux->no->nom,chem)==0){
@@ -76,10 +77,11 @@ void cd(char* chem, terminal *t){
 }
 
 void pwd(terminal *t){
-
+    
     noeud *aux = t->courant;
     char *chemin = "";
-    char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
+
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Après initialisation\n");
 
     do{
         char *tmp = malloc(sizeof(char) * (strlen(aux->nom) + strlen(chemin) + 2));
@@ -87,16 +89,16 @@ void pwd(terminal *t){
         strcat(tmp, aux->nom);
         strcat(tmp, chemin);
         chemin = tmp;
+        free(tmp);
         aux = aux->pere;
     } while(aux->pere != aux);
     
     printf("chemin : %s\n", chemin);
-
-    free(tmp);
+   
 }
 
 void print(terminal *t){
-    if(DEBUG) printf("DEBUG : ----> Appel à print\n");
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel à print\n");
     printRecu(t->courant->racine, 0);
 }
 
@@ -115,7 +117,7 @@ terminal* creerTerminal(noeud *courant){
 }
 
 void printRecu(noeud* courant, int hauteur){
-    if(DEBUG) printf("DEBUG : ----> Appel à printRecu\n");
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel à printRecu\n");
     char* espace = generateurEspace(hauteur);
     if(courant->nom == courant->racine->nom){
         printf("%s\n", courant->nom);
@@ -137,7 +139,7 @@ void printRecu(noeud* courant, int hauteur){
 }
 
 char* generateurEspace(int haut){
-    if(DEBUG) printf("DEBUG : ----> Appel à générateur espace\n");
+    if(DEBUG_TERMINAL) printf("DEBUG : ----> Appel à générateur espace\n");
     char*result="";
     if(haut!=0){
         result = malloc(sizeof(char*)*haut);
