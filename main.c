@@ -92,14 +92,17 @@ int main(int argc, char* argv[]){
             if (DEBUG_MAIN) printf("ls\n");
             assert(arg[i]==1);
             ls(term);
+            printf("\n");
         } else if(strcmp(commands[i][0], "pwd") == 0) {
             if (DEBUG_MAIN) printf("pwd\n");
             assert(arg[i]==1);
             pwd(term);
+            printf("\n");
         } else if(strcmp(commands[i][0], "print") == 0) {
             if (DEBUG_MAIN) printf("print\n");
             assert(arg[i]==1);
             print(term);
+            printf("\n");
         } else if(strcmp(commands[i][0], "cd") == 0) {
             if(DEBUG_MAIN) printf("cd\n");
             if(arg[i]>2){
@@ -135,7 +138,7 @@ int main(int argc, char* argv[]){
             mv(commands[i][1],commands[i][2], term);
         } else {
             printf("Command '%s' in line %d not found\n", commands[i][0], i);
-        }printf("\n");
+        }
     }
 
 
