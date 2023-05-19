@@ -10,7 +10,7 @@
 
 #include "terminal.h"
 
-#define DEBUG_NOEUD 0
+#define DEBUG_NOEUD 1
 
 
 //---- Fonctions principales ----//
@@ -88,20 +88,24 @@ noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier){
  * @param n Le noeud à copier
  * @param nouveau_nom Le nom du nouveau noeud, si NULL le nom du noeud copié est utilisé
 */
-noeud * copyNoeud(noeud *n, char *nouveau_nom) {
+noeud * copyNoeud(noeud *n, noeud *pere, char *nouveau_nom) {
     noeud *new_noeud = (noeud*)malloc(sizeof(noeud));
     new_noeud->est_dossier = n->est_dossier;
     strcpy(new_noeud->nom, nouveau_nom);
 
-    new_noeud->pere = n->pere;
     new_noeud->racine = n->racine; 
     new_noeud->fils = NULL;
 
-    
+    if(pere == NULL){
+        new_noeud->pere = n->pere;
+    } else {
+        new_noeud->pere = pere;
+    }
+
     liste_noeud *fils_courant = n->fils;
 
     while (fils_courant != NULL) {
-        noeud *new_fils = copyNoeud(fils_courant->no, fils_courant->no->nom);
+        noeud *new_fils = copyNoeud(fils_courant->no, new_noeud, fils_courant->no->nom);
         ajoutFils(new_noeud, new_fils);
         fils_courant = fils_courant->succ;
     }
@@ -185,6 +189,7 @@ void supprimerFils(noeud *pere, noeud *fils, bool free_fils){
         l = l->succ;
     }
     perror("Le fils n'a pas été trouvé");
+    exit(1);
 }
 
 void freeNoeud(noeud *no){

@@ -29,7 +29,7 @@ extern void mkdir(char* nom, noeud *pere);
 
 extern noeud* creerRacine();
 extern noeud* creerNoeud(char* nom, noeud *pere, noeud *racine, bool est_dossier);
-extern noeud* copyNoeud(noeud *noeud, char *nom);
+extern noeud* copyNoeud(noeud *n, noeud *pere, char *nouveau_nom);
 extern liste_noeud* copyListeNoeud(liste_noeud *l);
 
 extern void ajoutFils(noeud *pere, noeud *fils);

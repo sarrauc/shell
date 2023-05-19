@@ -18,6 +18,7 @@ cd ..
 cp Rep1 Rep3/Rep31
 print
 cd Rep3/Rep31
+pwd
 rm Rep11
 mkdir Rep311
 ls

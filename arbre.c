@@ -8,7 +8,7 @@
 #include "noeud.h"
 #include "terminal.h"
 
-#define DEBUG_ARBRE 0
+#define DEBUG_ARBRE 1
 
 //---- Fonctions principales ----//
 
@@ -18,7 +18,7 @@ void rm(char* chem, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> avant suppfils\n");
 
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de aSupp->nom : %s\n",aSupp->nom);
-    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de aSupp->pere : %p\n",aSupp->pere);
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de aSupp->pere : %s\n",aSupp->pere->nom);
 
     supprimerFils(aSupp->pere, aSupp, true);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> apres suppfils\n");
@@ -57,10 +57,11 @@ void cp(char* source, char* dest, terminal *t){
 
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de nouveauNom : %s\n",nouveauNom);
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de dest : %s\n",dest);
-    noeud *copy = copyNoeud(SrcCopy,nouveauNom);
+
+    noeud *copy = copyNoeud(SrcCopy, PereDestCopy, nouveauNom);
 
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy->nom : %s\n",PereDestCopy->nom);
-    copy->pere = PereDestCopy;
+
     ajoutFils(PereDestCopy, copy);
 }
 
@@ -74,6 +75,7 @@ void mv(char* chem1, char* chem2, terminal *t){
     if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de PereDestCopy : %s\n",PereDestMv->nom);
 
     supprimerFils(SrcMv->pere, SrcMv, false);
+    SrcMv->pere = PereDestMv;
     ajoutFils(PereDestMv, SrcMv);
 }
 
@@ -113,7 +115,7 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
     //Formatage de tous les chemins possibles pour qu'ils soient traités de la meme maniere par la fonction :
     terminal *t_aux = formatageCheminEtTerminal(chem2, t);
 
-
+    if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur du noeud courant : %s\n",t_aux->courant->nom);
 
     while(chem2[0] == '/'){
 
@@ -187,8 +189,9 @@ noeud* chercherNoeud(terminal *t, char *chem, bool is_cd, bool is_rm, bool dont_
         }
         //Suite : on passe au fils suivant s'il y en a un
         if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> Suite du code après avoir changé de dossier\n");
-        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de chem2 : %s\n",chem2);
         if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de fils : %s\n",fils);
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur de fils (noeud) : %s\n",t_aux->courant->nom);
+        if(DEBUG_ARBRE) printf("DEBUG_ARBRE : ----> valeur du pere de fils : %s\n",t_aux->courant->pere->nom);
         memmove(chem2, chem2 + strlen(fils), strlen(chem2) - strlen(fils) + 1);
         
         free(fils);
