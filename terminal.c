@@ -8,7 +8,7 @@
 #include "noeud.h"
 #include "arbre.h"
 
-#define DEBUG_TERMINAL 1
+#define DEBUG_TERMINAL 0
 
 //---- Fonctions principales ----//
 
