@@ -54,9 +54,6 @@ void cd(char* chem, terminal *t){
         if(DEBUG_TERMINAL) printf("DEBUG : ----> Cas où le chemin est un fils direct\n");
         liste_noeud *aux = t->courant->fils;
         while(aux->succ != NULL && strcmp(aux->no->nom,chem)!=0){
-            //if(strcmp(aux->no->nom,chem)==0){
-            //   break;
-            //}
             aux = aux->succ;
         }
         if(strcmp(aux->no->nom,chem)==0 ){
