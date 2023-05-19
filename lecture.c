@@ -6,7 +6,6 @@
 #include <assert.h>
 
 #include "lecture.h"
-//#include "DEBUG_LECTURE.h"
 
 #define DEBUG_LECTURE 0
 
@@ -61,10 +60,9 @@ char *** get_commands(char* filename) {
 
 
 char ** get_command_args(char* command) {
-    //allocate memory for the command to store each word in the command
+
     char ** args = malloc(sizeof(char*) * 1);
 
-    //iterate through the command, store each word in the command in the args array
     int numArgs = 0;
     int maxArgs = 1;
 
@@ -81,7 +79,7 @@ char ** get_command_args(char* command) {
         word = strtok(NULL, " \n");
     }
 
-    args[numArgs] = NULL; // mark the end of the args array with a NULL pointer
+    args[numArgs] = NULL; 
 
     return args;
 }

@@ -27,7 +27,6 @@ int main(int argc, char* argv[]){
         }
     }
 
-    //if there's 1 or 2 args, commands get commands
     switch(argc) {
         case 1:
             commands = get_commands("test.txt");
@@ -46,7 +45,6 @@ int main(int argc, char* argv[]){
     }
     terminal *term = creerTerminal(creerRacine());
 
-    //get size of the commands array
     int numCommands = 0;
 
     while(commands[numCommands] != NULL) {
@@ -54,21 +52,16 @@ int main(int argc, char* argv[]){
         numCommands++;
     }
 
-    //print number of commands
     if (DEBUG_MAIN) printf("\nNumber of commands: %d\n", numCommands);
 
-    //get number of args in each command, allocate depending on numCommands
     int * arg = malloc(sizeof(int) * numCommands);
 
-    //for i, j, print each command with its arguments
     for(int i = 0; i < numCommands; i++) {
-        //get number of args in each command
         arg[i] = 0;
         while(commands[i][arg[i]] != NULL) {
             arg[i]++;
         }
 
-        //print each command with its arguments
         if(DEBUG_MAIN) printf("Commande %d: ", i);
 
         for(int j = 0; j < arg[i]; j++) {
@@ -76,7 +69,6 @@ int main(int argc, char* argv[]){
         } if(DEBUG_MAIN) printf("\n");
 
 
-        //print args if any
         if(DEBUG_MAIN) {
             if(arg[i] > 1) {
                 printf("Args: ");
@@ -87,7 +79,6 @@ int main(int argc, char* argv[]){
         }
 
 
-        //if command matches print command, else print command not found
         if(commands[i][0]==NULL){
             printf("There's no command in line %d \n", i+1);
             printf("\n");
@@ -146,8 +137,6 @@ int main(int argc, char* argv[]){
         }
     }
 
-
-    //free commands
     for(int i = 0; i < numCommands; i++) {
         for(int j = 0; j < arg[i]; j++) {
             free(commands[i][j]);
@@ -155,7 +144,6 @@ int main(int argc, char* argv[]){
         free(commands[i]);
     }
 
-    // free reste memoire
     free(commands);
     freeNoeud(term->courant);
     free(term);
