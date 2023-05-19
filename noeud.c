@@ -5,9 +5,6 @@
 #include <ctype.h>
 
 #include "noeud.h"
-#include "debug.h"
-
-
 #include "terminal.h"
 
 #define DEBUG_NOEUD 0

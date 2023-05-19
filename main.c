@@ -8,7 +8,6 @@
 #include "noeud.h"
 #include "terminal.h"
 #include "arbre.h"
-#include "debug.h"
 #include "lecture.h"
 
 #define DEBUG_MAIN 1
