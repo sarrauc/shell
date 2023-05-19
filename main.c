@@ -88,7 +88,10 @@ int main(int argc, char* argv[]){
 
 
         //if command matches print command, else print command not found
-        if(strcmp(commands[i][0], "ls") == 0) {
+        if(commands[i][0]==NULL){
+            printf("There's no command in line %d \n", i+1);
+            printf("\n");
+        }else if(strcmp(commands[i][0], "ls") == 0) {
             if (DEBUG_MAIN) printf("ls\n");
             assert(arg[i]==1);
             ls(term);
@@ -137,7 +140,8 @@ int main(int argc, char* argv[]){
             assert(arg[i]==3);
             mv(commands[i][1],commands[i][2], term);
         } else {
-            printf("Command '%s' in line %d not found\n", commands[i][0], i);
+            printf("Command '%s' in line %d not found\n", commands[i][0], i+1);
+            printf("\n");
         }
     }
 
